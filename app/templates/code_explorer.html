@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Code Explorer — HexGuard{% endblock %}
+
+{% block head_extra %}
+<link id="hgHljsThemeDark" rel="stylesheet" href="{{ url_for('static', filename='vendor/hljs-dark.min.css') }}">
+<link id="hgHljsThemeLight" rel="stylesheet" href="{{ url_for('static', filename='vendor/hljs-light.min.css') }}" disabled>
+<style>
+  .hg-explorer-layout {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr) 340px;
+    gap: 14px;
+    align-items: start;
+  }
+  .hg-code-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .hg-code-line-num {
+    width: 48px;
+    padding: 0 10px;
+    text-align: right;
+    color: var(--text-muted);
+    user-select: none;
+    border-right: 1px solid var(--border-color);
+    vertical-align: top;
+  }
+  .hg-code-line-text {
+    padding: 0 12px;
+    white-space: pre;
+    overflow-x: visible;
+  }
+  .hg-code-row-vuln {
+    background-color: var(--sev-critical-bg);
+  }
+  .hg-code-row-highlight {
+    outline: 2px solid var(--accent-primary);
+  }
+  @media (max-width: 1200px) {
+    .hg-explorer-layout { grid-template-columns: 240px minmax(0, 1fr); }
+    .hg-explorer-findings-col { grid-column: 1 / -1; }
+  }
+  @media (max-width: 780px) {
+    .hg-explorer-layout { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">Code Explorer</h1>
+    <p class="hg-page-subtitle">Read-only source viewer with line-level vulnerability highlighting, findings inspector, version diff, and remediation preview.</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <label class="hg-sr-only" for="hgExplorerProjSel">Project</label>
+    <select id="hgExplorerProjSel" class="hg-select hg-select-compact">
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+      {% else %}
+        <option value="">No Projects</option>
+      {% endfor %}
+    </select>
+    <label class="hg-sr-only" for="hgExplorerSearchInput">Search Source Code</label>
+    <input id="hgExplorerSearchInput" class="hg-input" style="width:220px;" type="search" placeholder="Search code in snapshot...">
+    <button id="hgExplorerSearchBtn" type="button" class="hg-btn">Search</button>
+  </div>
+</div>
+
+<div id="hgExplorerSearchPanel" class="hg-card hg-hidden" style="margin-bottom:14px;">
+  <div class="hg-card-header">
+    <h2 class="hg-card-title">Code Search Results</h2>
+    <button id="hgExplorerCloseSearch" type="button" class="hg-btn hg-btn-sm">Close</button>
+  </div>
+  <div id="hgExplorerSearchResults" class="hg-card-body" style="max-height:220px;overflow-y:auto;"></div>
+</div>
+
+<div class="hg-explorer-layout">
+  <!-- File Tree -->
+  <div class="hg-card">
+    <div class="hg-card-header">
+      <h2 class="hg-card-title">Files</h2>
+      <span id="hgExplorerScanBadge" class="hg-badge hg-status-muted">-</span>
+    </div>
+    <div id="hgExplorerFileTree" class="hg-card-body" style="padding:10px;max-height:680px;overflow-y:auto;"></div>
+  </div>
+
+  <!-- Source Code Viewer -->
+  <div class="hg-card">
+    <div class="hg-card-header">
+      <div>
+        <strong id="hgExpFileTitle" class="mono" style="font-size:13px;">Select a file from the tree</strong>
+        <span id="hgExpFileMeta" style="font-size:12px;color:var(--text-secondary);margin-left:8px;"></span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button id="hgExpToggleDiffBtn" type="button" class="hg-btn hg-btn-sm hg-hidden">Version Diff</button>
+        <span class="hg-badge hg-status-muted">Read-Only</span>
+      </div>
+    </div>
+    <div id="hgExpCodeContainer" style="background:var(--bg-code);max-height:680px;overflow:auto;">
+      <div class="hg-empty-state"><h3>Choose a File</h3><p>Click any file in the explorer tree to inspect source code and line-level findings.</p></div>
+    </div>
+    <div id="hgExpDiffContainer" class="hg-card-body hg-hidden" style="background:var(--bg-code);max-height:680px;overflow:auto;"></div>
+  </div>
+
+  <!-- Findings & Remediation Side Panel -->
+  <div class="hg-card hg-explorer-findings-col">
+    <div class="hg-card-header"><h2 class="hg-card-title">File Findings</h2></div>
+    <div id="hgExpFindingsPanel" class="hg-card-body" style="max-height:680px;overflow-y:auto;">
+      <p style="color:var(--text-secondary);margin:0;">Select a file to inspect findings and remediation previews.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Remediation Preview Dialog -->
+<dialog id="hgExpPatchModal" class="hg-modal-backdrop" aria-label="Remediation Preview">
+  <div class="hg-modal" style="max-width:720px;">
+    <div class="hg-card-header">
+      <h2 class="hg-card-title">Remediation Comparison Preview (Read-Only)</h2>
+      <button id="hgExpPatchClose" type="button" class="hg-btn hg-btn-sm">Close</button>
+    </div>
+    <div id="hgExpPatchBody" class="hg-card-body"></div>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/highlight.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/code_explorer.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Manual Code Review — HexGuard{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">Manual Code Review Assistance</h1>
+    <p class="hg-page-subtitle">13-domain human code audit checklist and evidence logger. Manual findings are strictly labeled as human-reviewed.</p>
+  </div>
+</div>
+
+<div id="hgManualReviewAlert" class="hg-alert hg-hidden"></div>
+
+<div class="hg-grid-2" style="margin-bottom:20px;">
+  <!-- Checklist -->
+  <div class="hg-card">
+    <div class="hg-card-header"><h2 class="hg-card-title">13-Domain OWASP Inspection Checklist</h2></div>
+    <div class="hg-card-body">
+      <ul class="hg-feed-list">
+        {% for item in checklist %}
+          {% set cnt = domain_counts.get(item.domain, 0) %}
+          <li class="hg-feed-item" style="align-items:flex-start;">
+            <div>
+              <strong>{{ item.domain }}</strong>
+              <div style="font-size:12px;color:var(--text-secondary);">{{ item.guidance }}</div>
+            </div>
+            <span class="hg-badge {% if cnt > 0 %}hg-status-ok{% else %}hg-status-muted{% endif %}">{{ cnt }} logged</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Log Manual Finding Form -->
+  <div class="hg-card">
+    <div class="hg-card-header"><h2 class="hg-card-title">Record Manual Review Finding</h2></div>
+    <div class="hg-card-body">
+      <form id="hgManualReviewForm">
+        <div class="hg-grid-2" style="gap:10px;margin-bottom:0;">
+          <div class="hg-form-group">
+            <label class="hg-label" for="mrProjectId">Project</label>
+            <select id="mrProjectId" class="hg-select" required>
+              <option value="">Select project...</option>
+              {% for p in projects %}
+                <option value="{{ p.id }}" {% if filters.project_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="hg-form-group">
+            <label class="hg-label" for="mrScanId">Link to Scan (Optional)</label>
+            <select id="mrScanId" class="hg-select">
+              <option value="">Standalone Review</option>
+              {% for s in scans %}
+                <option value="{{ s.id }}">{{ s.scan_code }} ({{ s.project.name if s.project else '' }})</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="hg-grid-2" style="gap:10px;margin-bottom:0;">
+          <div class="hg-form-group">
+            <label class="hg-label" for="mrDomain">Checklist Domain</label>
+            <select id="mrDomain" class="hg-select" required>
+              {% for item in checklist %}
+                <option value="{{ item.domain }}">{{ item.domain }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="hg-form-group">
+            <label class="hg-label" for="mrReviewStatus">Review Status</label>
+            <select id="mrReviewStatus" class="hg-select">
+              {% for st in ['Reviewed', 'Issue Confirmed', 'In Review', 'Passed', 'Pending'] %}
+                <option value="{{ st }}">{{ st }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="hg-form-group">
+          <label class="hg-label" for="mrTitle">Vulnerability / Observation Title</label>
+          <input id="mrTitle" class="hg-input" type="text" placeholder="e.g., Missing object ownership check on /invoices/<id>" required>
+        </div>
+
+        <div class="hg-grid-2" style="gap:10px;margin-bottom:0;">
+          <div class="hg-form-group">
+            <label class="hg-label" for="mrSeverity">Severity</label>
+            <select id="mrSeverity" class="hg-select">
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+              <option value="Informational">Informational</option>
+            </select>
+          </div>
+          <div class="hg-form-group">
+            <label class="hg-label" for="mrLanguage">Language</label>
+            <input id="mrLanguage" class="hg-input" type="text" placeholder="Python / JavaScript / SQL">
+          </div>
+        </div>
+
+        <div class="hg-grid-2" style="gap:10px;margin-bottom:0;">
+          <div class="hg-form-group">
+            <label class="hg-label" for="mrFilePath">Affected File Path</label>
+            <input id="mrFilePath" class="hg-input mono" type="text" placeholder="app/routes/invoices.py">
+          </div>
+          <div class="hg-form-group">
+            <label class="hg-label" for="mrLineNumber">Line Number</label>
+            <input id="mrLineNumber" class="hg-input" type="number" min="1" placeholder="42">
+          </div>
+        </div>
+
+        <div class="hg-form-group">
+          <label class="hg-label" for="mrCweId">CWE ID (Optional)</label>
+          <input id="mrCweId" class="hg-input mono" type="text" placeholder="CWE-639">
+        </div>
+
+        <div class="hg-form-group">
+          <label class="hg-label" for="mrEvidence">Code Evidence Snippet</label>
+          <textarea id="mrEvidence" class="hg-textarea mono" rows="2" placeholder="Paste relevant line or expression..."></textarea>
+        </div>
+
+        <div class="hg-form-group">
+          <label class="hg-label" for="mrExplanation">Technical Explanation</label>
+          <textarea id="mrExplanation" class="hg-textarea" rows="2" required placeholder="Why this pattern introduces risk..."></textarea>
+        </div>
+
+        <div class="hg-form-group">
+          <label class="hg-label" for="mrRecommendation">Remediation Recommendation</label>
+          <textarea id="mrRecommendation" class="hg-textarea" rows="2" required placeholder="How the developer should fix this..."></textarea>
+        </div>
+
+        <div class="hg-form-group">
+          <label class="hg-label" for="mrComments">Reviewer Comments</label>
+          <input id="mrComments" class="hg-input" type="text" placeholder="Additional audit context...">
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:14px;">
+          <input id="mrCreateFinding" type="checkbox" checked>
+          <span>Also create a linked finding tagged <span class="hg-badge hg-status-accent">Manual</span> when a scan is selected</span>
+        </label>
+
+        <button type="submit" class="hg-btn hg-btn-primary">Save Manual Review</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Recorded Manual Reviews -->
+<div class="hg-card">
+  <div class="hg-card-header">
+    <h2 class="hg-card-title">Recorded Manual Reviews ({{ reviews | length }})</h2>
+  </div>
+  <div class="hg-table-wrap">
+    <table class="hg-table">
+      <thead><tr><th>Severity</th><th>Observation</th><th>Domain</th><th>File &amp; Line</th><th>Status</th><th>Update</th></tr></thead>
+      <tbody>
+        {% for rev in reviews %}
+          <tr>
+            <td><span class="hg-badge hg-sev-{{ rev.severity | lower }}">{{ rev.severity }}</span></td>
+            <td>
+              <strong>{{ rev.title }}</strong>
+              <span class="hg-badge hg-status-accent">Manual</span>
+              {% if rev.technical_explanation %}
+                <div style="font-size:12px;color:var(--text-secondary);">{{ rev.technical_explanation }}</div>
+              {% endif %}
+            </td>
+            <td style="font-size:12.5px;">{{ rev.checklist_domain }}</td>
+            <td class="mono" style="font-size:12px;">{{ rev.file_path or 'General' }}{% if rev.line_number %}:{{ rev.line_number }}{% endif %}</td>
+            <td>
+              <label class="hg-sr-only" for="mrRowStatus-{{ rev.id }}">Status for {{ rev.title }}</label>
+              <select id="mrRowStatus-{{ rev.id }}" class="hg-select hg-select-compact">
+                {% for st in valid_review_statuses %}
+                  <option value="{{ st }}" {% if rev.review_status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td>
+              <button type="button" class="hg-btn hg-btn-sm hg-mr-status-save" data-review-id="{{ rev.id }}">Save</button>
+              {% if rev.linked_finding_id %}
+                <a class="hg-btn hg-btn-sm" href="{{ url_for('operations.finding_detail_page', finding_id=rev.linked_finding_id) }}">Finding</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6"><div class="hg-empty-state"><h3>No Manual Reviews Recorded Yet</h3><p>Use the form above to record human audit findings alongside automated scans.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/findings.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Notifications — HexGuard{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">Notifications</h1>
+    <p class="hg-page-subtitle">Security alerts for critical/high findings, secrets, vulnerable packages, and scan events.</p>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <a href="{{ url_for('platform.notifications_page', unread='1') }}" class="hg-btn">Unread Only</a>
+    <a href="{{ url_for('platform.notifications_page') }}" class="hg-btn">All</a>
+    <button id="hgPageMarkAllBtn" type="button" class="hg-btn hg-btn-primary">Mark All Read</button>
+  </div>
+</div>
+
+<div class="hg-card">
+  <div class="hg-table-wrap">
+    <table class="hg-table">
+      <thead><tr><th>Severity</th><th>Title</th><th>Message</th><th>Status</th><th>Time</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for n in notifications %}
+          <tr>
+            <td><span class="hg-badge hg-sev-{{ n.severity | lower }}">{{ n.severity }}</span></td>
+            <td><strong>{{ n.title }}</strong></td>
+            <td style="font-size:12.5px;color:var(--text-secondary);">{{ n.message }}</td>
+            <td><span class="hg-badge {% if n.is_read %}hg-status-muted{% else %}hg-status-accent{% endif %}">{{ 'Read' if n.is_read else 'Unread' }}</span></td>
+            <td style="font-size:12px;">{{ n.created_at.strftime('%Y-%m-%d %H:%M') if n.created_at else '-' }}</td>
+            <td>
+              {% if not n.is_read %}
+                <button type="button" class="hg-btn hg-btn-sm hg-mark-read-btn" data-id="{{ n.id }}">Mark Read</button>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6"><div class="hg-empty-state"><h3>No Notifications</h3><p>You're all caught up.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const allBtn = document.getElementById("hgPageMarkAllBtn");
+  if (allBtn) {
+    allBtn.onclick = async () => {
+      await fetch("/api/notifications/mark-all-read", { method: "POST" });
+      window.location.reload();
+    };
+  }
+  document.querySelectorAll(".hg-mark-read-btn").forEach((btn) => {
+    btn.onclick = async () => {
+      await fetch(`/api/notifications/${btn.getAttribute("data-id")}/read`, { method: "POST" });
+      window.location.reload();
+    };
+  });
+});
+</script>
+{% endblock %}

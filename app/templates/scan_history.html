@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Scan History — HexGuard{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">Scan History</h1>
+    <p class="hg-page-subtitle">Immutable historical scan records accessible independently of live workspace files ({{ scans | length }} shown).</p>
+  </div>
+</div>
+
+<div id="hgHistoryAlert" class="hg-alert hg-hidden"></div>
+
+<form class="hg-card" style="padding:14px 18px;margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;" method="get">
+  <label class="hg-sr-only" for="hgHistSearch">Search Scans</label>
+  <input id="hgHistSearch" class="hg-input" style="max-width:210px;" type="search" name="search" value="{{ filters.search }}" placeholder="Scan code, language, path...">
+
+  <label class="hg-sr-only" for="hgHistProject">Project</label>
+  <select id="hgHistProject" class="hg-select hg-select-compact" name="project_id">
+    <option value="">All Projects</option>
+    {% for p in projects %}
+      <option value="{{ p.id }}" {% if filters.project_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+    {% endfor %}
+  </select>
+
+  <label class="hg-sr-only" for="hgHistType">Scan Type</label>
+  <select id="hgHistType" class="hg-select hg-select-compact" name="scan_type">
+    <option value="">All Scan Types</option>
+    {% for st in ['single_file', 'multi_file', 'directory', 'project', 'zip', 'git', 'watch_incremental'] %}
+      <option value="{{ st }}" {% if filters.scan_type == st %}selected{% endif %}>{{ st }}</option>
+    {% endfor %}
+  </select>
+
+  <label class="hg-sr-only" for="hgHistStatus">Status</label>
+  <select id="hgHistStatus" class="hg-select hg-select-compact" name="status">
+    <option value="">All Statuses</option>
+    {% for st in ['completed', 'running', 'queued', 'cancelled', 'failed', 'interrupted'] %}
+      <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+    {% endfor %}
+  </select>
+
+  <label class="hg-sr-only" for="hgHistFrom">Date From</label>
+  <input id="hgHistFrom" class="hg-input" style="width:145px;" type="date" name="date_from" value="{{ filters.date_from }}">
+
+  <label class="hg-sr-only" for="hgHistTo">Date To</label>
+  <input id="hgHistTo" class="hg-input" style="width:145px;" type="date" name="date_to" value="{{ filters.date_to }}">
+
+  <button type="submit" class="hg-btn hg-btn-primary">Filter</button>
+  <a href="{{ url_for('reports_history.history_page') }}" class="hg-btn">Reset</a>
+</form>
+
+<div class="hg-card">
+  <div class="hg-table-wrap">
+    <table class="hg-table">
+      <thead><tr><th>Scan ID</th><th>Project</th><th>Type / Profile</th><th>Files</th><th>Findings (C/H/M/L)</th><th>Duration</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for s in scans %}
+          <tr>
+            <td class="mono">
+              <a href="{{ url_for('reports_history.scan_detail_page', scan_ref=s.scan_code) }}"><strong>{{ s.scan_code }}</strong></a>
+            </td>
+            <td><a href="{{ url_for('projects.project_detail_page', project_id=s.project_id) }}">{{ s.project.name if s.project else s.project_id }}</a></td>
+            <td style="font-size:12px;">{{ s.scan_type }} • {{ s.profile | title }}</td>
+            <td>{{ s.files_scanned }}</td>
+            <td><strong>{{ s.total_findings }}</strong> <span style="font-size:11.5px;color:var(--text-secondary);">({{ s.critical_count }}/{{ s.high_count }}/{{ s.medium_count }}/{{ s.low_count }})</span></td>
+            <td>{{ s.duration_seconds }}s</td>
+            <td><span class="hg-badge {% if s.status == 'completed' %}hg-status-ok{% elif s.status == 'failed' %}hg-sev-critical{% else %}hg-status-muted{% endif %}">{{ s.status }}</span></td>
+            <td style="font-size:12px;">{{ s.created_at.strftime('%Y-%m-%d %H:%M') if s.created_at else '-' }}</td>
+            <td style="white-space:nowrap;">
+              <a class="hg-btn hg-btn-sm" href="{{ url_for('reports_history.scan_detail_page', scan_ref=s.scan_code) }}">Snapshot</a>
+              <button type="button" class="hg-btn hg-btn-sm hg-rerun-scan-btn" data-scan-code="{{ s.scan_code }}">Re-run</button>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="9"><div class="hg-empty-state"><h3>No Historical Scans Matching Criteria</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reports_comparison.js') }}"></script>
+{% endblock %}

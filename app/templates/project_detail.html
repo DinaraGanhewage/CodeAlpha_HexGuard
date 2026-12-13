@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} — Project Details — HexGuard{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">{{ project.name }}</h1>
+    <p class="hg-page-subtitle">{{ project.description or 'Security assessment workspace' }} • <span class="mono">{{ project.source_location or project.source_type }}</span></p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="{{ url_for('scans.new_scan_page') }}" class="hg-btn hg-btn-primary">Run New Scan</a>
+    <a href="{{ url_for('operations.findings_page', project_id=project.id) }}" class="hg-btn">View All Findings</a>
+    <a href="{{ url_for('reports_history.reports_page') }}" class="hg-btn">Generate Report</a>
+  </div>
+</div>
+
+<section class="hg-kpi-grid">
+  <div class="hg-kpi-card">
+    <span class="hg-kpi-label">Risk Score</span>
+    <span class="hg-kpi-value">{{ project.risk_score }} / 100</span>
+    <span class="hg-kpi-meta">Based on active unresolved findings</span>
+  </div>
+  <div class="hg-kpi-card">
+    <span class="hg-kpi-label">Total Scans</span>
+    <span class="hg-kpi-value">{{ summary.scans | length }}</span>
+    <span class="hg-kpi-meta">Last scan: {{ project.last_scan_at.strftime('%Y-%m-%d %H:%M') if project.last_scan_at else 'Never' }}</span>
+  </div>
+  <div class="hg-kpi-card">
+    <span class="hg-kpi-label">Latest Findings</span>
+    <span class="hg-kpi-value">{{ summary.findings | length }}</span>
+    <span class="hg-kpi-meta">{{ summary.latest_scan.scan_code if summary.latest_scan else 'No completed scan' }}</span>
+  </div>
+  <div class="hg-kpi-card">
+    <span class="hg-kpi-label">Dependencies</span>
+    <span class="hg-kpi-value">{{ summary.dependencies | length }}</span>
+    <span class="hg-kpi-meta">{{ summary.vulnerable_deps }} vulnerable • {{ summary.outdated_deps }} outdated</span>
+  </div>
+</section>
+
+<div class="hg-grid-2">
+  <!-- Language Coverage -->
+  <div class="hg-card">
+    <div class="hg-card-header"><h2 class="hg-card-title">Detected Languages & Scanner Coverage</h2></div>
+    <div class="hg-table-wrap">
+      <table class="hg-table">
+        <thead><tr><th>Language</th><th>Files</th><th>Coverage Status</th><th>Engines</th></tr></thead>
+        <tbody>
+          {% for lang, info in summary.languages.items() %}
+            <tr>
+              <td><strong>{{ lang }}</strong></td>
+              <td>{{ info.file_count }}</td>
+              <td>
+                <span class="hg-badge {% if info.coverage_status == 'Full' %}hg-status-ok{% elif info.coverage_status == 'Partial' %}hg-sev-medium{% elif info.coverage_status == 'Failed' %}hg-sev-critical{% else %}hg-status-muted{% endif %}">
+                  {{ info.coverage_status }}
+                </span>
+              </td>
+              <td style="font-size:12px;color:var(--text-secondary);">{{ info.engines | join(', ') or 'None' }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" style="color:var(--text-secondary);">Run a scan to detect programming languages and scanner coverage.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Project Scan Settings & Rename -->
+  <div class="hg-card">
+    <div class="hg-card-header"><h2 class="hg-card-title">Project Configuration</h2></div>
+    <div class="hg-card-body">
+      <form id="hgRenameProjForm" style="display:flex;gap:8px;margin-bottom:16px;">
+        <input id="hgRenameInput" class="hg-input" type="text" value="{{ project.name }}" aria-label="Rename Project">
+        <button type="submit" class="hg-btn">Rename</button>
+      </form>
+      <form id="hgProjSettingsForm">
+        <div class="hg-form-group">
+          <label class="hg-label" for="hgProjDefProfile">Default Scan Profile</label>
+          <select id="hgProjDefProfile" class="hg-select">
+            {% for prof in ['quick', 'standard', 'deep', 'changed', 'custom'] %}
+              <option value="{{ prof }}" {% if project.setting and project.setting.default_profile == prof %}selected{% endif %}>{{ prof | title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="hg-form-group">
+          <label class="hg-label" for="hgProjWatchPath">Monitored Directory Path</label>
+          <input id="hgProjWatchPath" class="hg-input" type="text" value="{{ project.setting.watch_path if project.setting and project.setting.watch_path else '' }}">
+        </div>
+        <button type="submit" class="hg-btn hg-btn-primary">Save Settings</button>
+        <span id="hgProjSaveMsg" style="font-size:12px;color:var(--status-success);margin-left:8px;"></span>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Findings & Scan History -->
+<div class="hg-card" style="margin-bottom:20px;">
+  <div class="hg-card-header"><h2 class="hg-card-title">Latest Scan Findings</h2></div>
+  <div class="hg-table-wrap">
+    <table class="hg-table">
+      <thead><tr><th>Severity</th><th>Vulnerability</th><th>File & Line</th><th>CWE / OWASP</th><th>Scanner</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for f in summary.findings %}
+          <tr>
+            <td><span class="hg-badge hg-sev-{{ f.severity | lower }}">{{ f.severity }}</span></td>
+            <td><a href="{{ url_for('operations.finding_detail_page', finding_id=f.id) }}"><strong>{{ f.title }}</strong></a></td>
+            <td class="mono" style="font-size:12px;">{{ f.file_path }}:{{ f.line_start }}</td>
+            <td style="font-size:12px;">{{ f.cwe_id or '-' }} • {{ f.owasp_category or '-' }}</td>
+            <td style="font-size:12px;">{{ f.scanner_name }}</td>
+            <td><span class="hg-badge hg-status-muted">{{ f.status }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" style="color:var(--text-secondary);">No findings recorded for the latest scan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="hg-card">
+  <div class="hg-card-header"><h2 class="hg-card-title">Project Scan History</h2></div>
+  <div class="hg-table-wrap">
+    <table class="hg-table">
+      <thead><tr><th>Scan ID</th><th>Date</th><th>Profile</th><th>Files</th><th>Total</th><th>Critical / High</th><th>Duration</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for s in summary.scans %}
+          <tr>
+            <td class="mono"><a href="{{ url_for('reports_history.scan_detail_page', scan_ref=s.scan_code) }}"><strong>{{ s.scan_code }}</strong></a></td>
+            <td style="font-size:12px;">{{ s.created_at.strftime('%Y-%m-%d %H:%M') if s.created_at else '-' }}</td>
+            <td>{{ s.profile | title }}</td>
+            <td>{{ s.files_scanned }}</td>
+            <td>{{ s.total_findings }}</td>
+            <td>{{ s.critical_count }} / {{ s.high_count }}</td>
+            <td>{{ s.duration_seconds }}s</td>
+            <td><span class="hg-badge {% if s.status == 'completed' %}hg-status-ok{% elif s.status == 'failed' %}hg-sev-critical{% else %}hg-status-muted{% endif %}">{{ s.status }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" style="color:var(--text-secondary);">No scans executed yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const renameForm = document.getElementById("hgRenameProjForm");
+  if (renameForm) {
+    renameForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const resp = await fetch("/api/projects/{{ project.id }}/rename", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: document.getElementById("hgRenameInput").value }),
+      });
+      if (resp.ok) window.location.reload();
+    };
+  }
+  const setForm = document.getElementById("hgProjSettingsForm");
+  if (setForm) {
+    setForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const resp = await fetch("/api/projects/{{ project.id }}/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          default_profile: document.getElementById("hgProjDefProfile").value,
+          watch_path: document.getElementById("hgProjWatchPath").value,
+        }),
+      });
+      if (resp.ok) document.getElementById("hgProjSaveMsg").textContent = "Settings saved.";
+    };
+  }
+});
+</script>
+{% endblock %}

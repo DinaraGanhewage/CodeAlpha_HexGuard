@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ scan.scan_code }} — Scan Snapshot — HexGuard{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">Historical Scan {{ scan.scan_code }}</h1>
+    <p class="hg-page-subtitle">
+      Project: <strong>{{ project.name if project else scan.project_id }}</strong> •
+      Type: {{ scan.scan_type }} • Profile: {{ scan.profile | title }} •
+      Status: <span class="hg-badge hg-status-accent">{{ scan.status }}</span>
+    </p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a class="hg-btn hg-btn-sm" href="{{ url_for('explorer.code_explorer_page', project_id=scan.project_id, scan_id=scan.id) }}">Open Snapshot in Explorer</a>
+    <a class="hg-btn hg-btn-sm" href="{{ url_for('reports_history.reports_page') }}">Export Report</a>
+    <a class="hg-btn hg-btn-sm" href="{{ url_for('reports_history.history_page') }}">All History</a>
+  </div>
+</div>
+
+<section class="hg-kpi-grid" style="margin-bottom:18px;">
+  <div class="hg-kpi-card"><span class="hg-kpi-label">Files Scanned</span><span class="hg-kpi-value">{{ scan.files_scanned }}</span></div>
+  <div class="hg-kpi-card"><span class="hg-kpi-label">Total Findings</span><span class="hg-kpi-value">{{ scan.total_findings }}</span></div>
+  <div class="hg-kpi-card"><span class="hg-kpi-label">Critical / High</span><span class="hg-kpi-value">{{ scan.critical_count }} / {{ scan.high_count }}</span></div>
+  <div class="hg-kpi-card"><span class="hg-kpi-label">Duration</span><span class="hg-kpi-value">{{ scan.duration_seconds }}s</span></div>
+</section>
+
+<div class="hg-grid-2" style="margin-bottom:18px;">
+  <div class="hg-card">
+    <div class="hg-card-header"><h2 class="hg-card-title">Detected Languages &amp; Coverage</h2></div>
+    <div class="hg-card-body">
+      {% if coverage_summary %}
+        <ul class="hg-feed-list">
+          {% for lang, info in coverage_summary.items() %}
+            <li class="hg-feed-item">
+              <strong>{{ lang }}</strong>
+              <span>{{ info.get('files', info.get('count', 0)) if info is mapping else info }} file(s){% if info is mapping and info.get('coverage_status') %} • {{ info.coverage_status }}{% endif %}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% elif languages %}
+        <ul class="hg-feed-list">
+          {% for lang in languages %}
+            <li class="hg-feed-item"><strong>{{ lang }}</strong></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p style="color:var(--text-secondary);margin:0;">No source languages recorded.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="hg-card">
+    <div class="hg-card-header"><h2 class="hg-card-title">Scanner Engines &amp; Limitations</h2></div>
+    <div class="hg-card-body">
+      <p style="margin-top:0;font-size:12.5px;"><strong>Scanners Executed:</strong> {{ scanners_used | join(', ') if scanners_used else 'Default Built-in' }}</p>
+      {% if limitations %}
+        <ul style="margin:6px 0 0 18px;font-size:12px;color:var(--text-secondary);">
+          {% for lim in limitations %}<li>{{ lim }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="hg-card">
+  <div class="hg-card-header"><h2 class="hg-card-title">Frozen Scan Findings ({{ findings | length }})</h2></div>
+  <div class="hg-table-wrap">
+    <table class="hg-table">
+      <thead><tr><th>Severity</th><th>Vulnerability</th><th>Language</th><th>File &amp; Line</th><th>CWE</th><th>Scanner</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for f in findings %}
+          <tr>
+            <td><span class="hg-badge hg-sev-{{ f.severity | lower }}">{{ f.severity }}</span></td>
+            <td><a href="{{ url_for('operations.finding_detail_page', finding_id=f.id) }}"><strong>{{ f.title }}</strong></a></td>
+            <td>{{ f.language }}</td>
+            <td class="mono" style="font-size:12px;">{{ f.file_path }}:{{ f.line_start }}</td>
+            <td class="mono" style="font-size:12px;">{{ f.cwe_id or '-' }}</td>
+            <td style="font-size:12px;">{{ f.scanner_name }}</td>
+            <td><span class="hg-badge hg-status-muted">{{ f.status }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7"><div class="hg-empty-state"><h3>Zero Findings in Historical Snapshot</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

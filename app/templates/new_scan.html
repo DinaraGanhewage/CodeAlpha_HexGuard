@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% block title %}New Security Scan — HexGuard{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">Security Scan Center</h1>
+    <p class="hg-page-subtitle">Drop a folder, select files, paste a path, upload a ZIP, or scan a Git repository without executing code.</p>
+  </div>
+  <a href="{{ url_for('dashboard.index') }}" class="hg-btn">View Dashboard</a>
+</div>
+
+<div id="hgScanErrorBanner" class="hg-alert hg-alert-error" style="display:none;"></div>
+
+<div id="hgScanProgressCard" class="hg-card" style="display:none;margin-bottom:18px;">
+  <div class="hg-card-header">
+    <h2 class="hg-card-title">Active Scan Progress</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="hgCancelScanBtn" type="button" class="hg-btn hg-btn-sm hg-btn-danger">Cancel Scan</button>
+      <a id="hgViewScanResultsBtn" href="#" class="hg-btn hg-btn-sm hg-btn-primary" style="display:none;">View Project Findings</a>
+      <a id="hgViewDashboardBtn" href="{{ url_for('dashboard.index') }}" class="hg-btn hg-btn-sm" style="display:none;">Open Dashboard</a>
+    </div>
+  </div>
+  <div class="hg-card-body">
+    <div id="hgScanProgressText" style="margin-bottom:8px;font-weight:600;">Initializing...</div>
+    <div class="hg-progress"><div id="hgScanProgressBar" class="hg-progress-bar" style="width:0%;"></div></div>
+  </div>
+</div>
+
+<form id="hgNewScanForm">
+  <!-- Main Simple Scan Card -->
+  <div class="hg-card" style="margin-bottom:16px;">
+    <div class="hg-card-header">
+      <h2 class="hg-card-title">Choose Target &amp; Start Scan</h2>
+      <span id="hgSumTarget" class="hg-badge hg-status-accent">No target selected yet</span>
+    </div>
+
+    <div class="hg-card-body">
+      <div class="hg-tabs" role="tablist">
+        <button type="button" class="hg-tab-btn active" data-source-tab="files_folders">Files &amp; Folders</button>
+        <button type="button" class="hg-tab-btn" data-source-tab="zip">ZIP Archive</button>
+        <button type="button" class="hg-tab-btn" data-source-tab="existing_project">Saved Project</button>
+        <button type="button" class="hg-tab-btn" data-source-tab="git">Git Repo</button>
+      </div>
+
+      <!-- Tab 1: Drag & Drop + File/Folder Pickers + Local Path -->
+      <div data-source-panel="files_folders">
+        <div id="hgDropZone" class="hg-dropzone">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="1.8">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <div class="hg-dropzone-title">Drag &amp; Drop Files, Folders, or ZIP Here</div>
+          <p class="hg-dropzone-sub">Automatically skips binary media, .git, node_modules, and virtual environments.</p>
+          <div class="hg-dropzone-actions">
+            <button id="hgSelectFilesBtn" type="button" class="hg-btn hg-btn-sm hg-btn-primary">Select File(s)</button>
+            <button id="hgSelectFolderBtn" type="button" class="hg-btn hg-btn-sm">Select Folder</button>
+            <button id="hgClearQueueBtn" type="button" class="hg-btn hg-btn-sm" style="display:none;">Clear</button>
+          </div>
+          <label class="hg-sr-only" for="hgMultiFileInput">Select Single or Multiple Files</label>
+          <input id="hgMultiFileInput" type="file" multiple class="hg-hidden">
+          <label class="hg-sr-only" for="hgFolderInput">Select Folder</label>
+          <input id="hgFolderInput" type="file" webkitdirectory directory multiple class="hg-hidden">
+        </div>
+
+        <!-- Compact Queue Status Bar + Expandable File List -->
+        <div id="hgDropQueueWrap" style="display:none;margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="hgDropQueueMeta" style="font-size:12.5px;font-weight:600;color:var(--status-success);"></span>
+            <button id="hgToggleQueueListBtn" type="button" class="hg-btn hg-btn-sm">Show Files</button>
+          </div>
+          <div id="hgDropQueueList" class="hg-file-queue" style="display:none;"></div>
+        </div>
+
+        <div class="hg-or-divider">or paste / browse local file or folder path</div>
+
+        <div class="hg-form-group" style="margin-bottom:0;">
+          <label class="hg-label" for="hgDirInput">Local File or Folder Path</label>
+          <div style="display:flex;gap:8px;">
+            <input id="hgDirInput" class="hg-input mono" type="text" placeholder="D:\path\to\project or D:\path\to\app.py">
+            <button id="hgBrowseDirBtn" type="button" class="hg-btn">Browse...</button>
+          </div>
+        </div>
+      </div>
+
+      <div data-source-panel="zip" style="display:none;">
+        <div id="hgZipDropZone" class="hg-dropzone">
+          <div class="hg-dropzone-title">Drag &amp; Drop Project .ZIP Archive Here</div>
+          <p class="hg-dropzone-sub">Hardened against path traversal (Zip Slip), symlinks, and decompression bombs.</p>
+          <div class="hg-dropzone-actions">
+            <button id="hgSelectZipBtn" type="button" class="hg-btn hg-btn-sm hg-btn-primary">Choose ZIP File</button>
+          </div>
+          <div id="hgZipSelectedName" class="mono" style="font-size:12px;margin-top:8px;color:var(--accent-primary);"></div>
+          <label class="hg-sr-only" for="hgZipInput">Upload Complete Project ZIP Archive</label>
+          <input id="hgZipInput" type="file" accept=".zip" class="hg-hidden">
+        </div>
+      </div>
+
+      <div data-source-panel="existing_project" style="display:none;">
+        <div class="hg-form-group" style="margin-bottom:0;">
+          <label class="hg-label" for="hgExistingProjectSelect">Select Registered Project</label>
+          <select id="hgExistingProjectSelect" class="hg-select">
+            {% for p in projects %}
+              <option value="{{ p.id }}" data-path="{{ p.source_location or '' }}" data-source="{{ p.source_type }}">{{ p.name }} ({{ p.source_location or p.source_type }})</option>
+            {% else %}
+              <option value="">No registered local-directory projects yet</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div data-source-panel="git" style="display:none;">
+        <div class="hg-grid-2" style="margin-bottom:0;">
+          <div class="hg-form-group" style="margin-bottom:0;">
+            <label class="hg-label" for="hgGitUrlInput">Authorized Git Repository URL</label>
+            <input id="hgGitUrlInput" class="hg-input" type="text" placeholder="https://github.com/org/repo.git">
+          </div>
+          <div class="hg-form-group" style="margin-bottom:0;">
+            <label class="hg-label" for="hgGitBranchInput">Branch (Optional)</label>
+            <input id="hgGitBranchInput" class="hg-input" type="text" placeholder="main">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Unified Clear Action Bar right under the dropzone/path -->
+    <div class="hg-scan-action-bar">
+      <div style="flex:1;min-width:170px;">
+        <label class="hg-label" for="hgScanProfile">Scan Profile</label>
+        <select id="hgScanProfile" class="hg-select">
+          <option value="quick">Quick (SAST + Secrets)</option>
+          <option value="standard" selected>Standard (SAST + Secrets + SCA + Config)</option>
+          <option value="deep">Deep (All Available Engines)</option>
+          <option value="changed">Changed Files Only</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div style="flex:1;min-width:170px;">
+        <label class="hg-label" for="hgProjectNameInput">Project Name (Optional)</label>
+        <input id="hgProjectNameInput" class="hg-input" type="text" placeholder="Auto-detected from target">
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button id="hgStartScanBtn" type="submit" class="hg-btn hg-btn-primary" style="padding:10px 24px;font-weight:600;">Start Security Scan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional / Collapsed Advanced Settings -->
+  <details class="hg-card hg-advanced-toggle">
+    <summary>
+      <span>Advanced Scan Settings (Optional — Languages, Scanners, Categories &amp; Exclusions)</span>
+      <span style="font-size:12px;color:var(--text-secondary);">Languages: <span id="hgSumLangs">Auto</span> • Profile: <span id="hgSumProfile">standard</span></span>
+    </summary>
+    <div class="hg-card-body">
+      <div class="hg-checkbox-grid" style="margin-bottom:14px;">
+        <label class="hg-check-pill"><input id="hgOptDep" type="checkbox" checked> Dependency SCA</label>
+        <label class="hg-check-pill"><input id="hgOptSecret" type="checkbox" checked> Secrets Scan</label>
+        <label class="hg-check-pill"><input id="hgOptConfig" type="checkbox" checked> Config &amp; IaC</label>
+        <label class="hg-check-pill"><input id="hgOptCustom" type="checkbox" checked> Custom Rules</label>
+        <label class="hg-check-pill"><input id="hgAutoDetectLang" type="checkbox" checked> Auto-Detect Languages</label>
+      </div>
+
+      <div id="hgManualLangWrap" class="hg-form-group" style="display:none;">
+        <p class="hg-label">Manual Language Filter</p>
+        <div class="hg-checkbox-grid">
+          {% for lang in languages %}
+            <label class="hg-check-pill"><input type="checkbox" name="languages" value="{{ lang }}"> {{ lang }}</label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="hg-form-group">
+        <p class="hg-label">Scanner Engines (<span id="hgSumEngines">Defaults</span>)</p>
+        <div class="hg-checkbox-grid">
+          {% for eng in engines %}
+            <label class="hg-check-pill" title="{{ eng.status_message }}">
+              <input type="checkbox" name="scanners" value="{{ eng.name }}" {% if eng.is_available %}checked{% endif %}>
+              <span>{{ eng.display_name }}</span>
+              <span class="hg-badge {% if eng.is_available %}hg-status-ok{% else %}hg-status-muted{% endif %}" style="margin-left:auto;">
+                {% if eng.is_available %}Ready{% else %}Missing{% endif %}
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="hg-grid-2" style="margin-bottom:0;">
+        <div class="hg-form-group">
+          <p class="hg-label">Vulnerability Categories</p>
+          <div class="hg-checkbox-grid">
+            {% for cat in categories %}
+              <label class="hg-check-pill"><input type="checkbox" name="categories" value="{{ cat }}"> {{ cat }}</label>
+            {% endfor %}
+          </div>
+        </div>
+        <div>
+          <div class="hg-form-group">
+            <p class="hg-label">Severity Filter</p>
+            <div class="hg-checkbox-grid">
+              {% for sev in ['Critical', 'High', 'Medium', 'Low', 'Informational'] %}
+                <label class="hg-check-pill"><input type="checkbox" name="severities" value="{{ sev }}"> {{ sev }}</label>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="hg-form-group">
+            <label class="hg-label" for="hgExclDirs">Additional Directory Exclusions (comma-separated)</label>
+            <input id="hgExclDirs" class="hg-input" type="text" placeholder="e.g. legacy_vendor, tmp_docs">
+          </div>
+          <div class="hg-form-group">
+            <label class="hg-label" for="hgExclExts">Additional Extension Exclusions (comma-separated)</label>
+            <input id="hgExclExts" class="hg-input" type="text" placeholder="e.g. .min.js, .map">
+          </div>
+        </div>
+      </div>
+    </div>
+  </details>
+</form>
+
+<!-- Local Directory Browser Modal -->
+<dialog id="hgDirBrowserModal" class="hg-modal-backdrop" aria-label="Select Local Directory">
+  <div class="hg-modal" style="max-width:680px;">
+    <div class="hg-card-header">
+      <h2 class="hg-card-title">Select Local Project Directory</h2>
+      <button id="hgDirBrowserClose" type="button" class="hg-btn hg-btn-sm">Close</button>
+    </div>
+    <div class="hg-card-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+        <span id="hgDirBrowserCurrent" class="mono" style="font-size:12px;word-break:break-all;"></span>
+        <button id="hgDirSelectCurrentBtn" type="button" class="hg-btn hg-btn-sm hg-btn-primary">Use This Folder</button>
+      </div>
+      <div id="hgDirBrowserList" style="max-height:340px;overflow-y:auto;"></div>
+    </div>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
+{% endblock %}

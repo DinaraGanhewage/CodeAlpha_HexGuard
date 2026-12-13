@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Audit Logs — HexGuard{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">Audit Logs</h1>
+    <p class="hg-page-subtitle">Secret-redacted operational trail of scans, project changes, finding transitions, rules, and preferences.</p>
+  </div>
+</div>
+
+<div class="hg-card">
+  <div class="hg-table-wrap">
+    <table class="hg-table">
+      <thead><tr><th>Timestamp (UTC)</th><th>Actor</th><th>Action</th><th>Entity</th><th>Summary</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+          <tr>
+            <td class="mono" style="font-size:12px;">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') if log.created_at else '-' }}</td>
+            <td>{{ log.actor }}</td>
+            <td><span class="hg-badge hg-status-accent">{{ log.action }}</span></td>
+            <td class="mono" style="font-size:12px;">{{ log.entity_type }}{% if log.entity_id %}#{{ log.entity_id }}{% endif %}</td>
+            <td>{{ log.summary }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5"><div class="hg-empty-state"><h3>No Audit Events Recorded</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

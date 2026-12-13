@@ -1,0 +1,84 @@
+/* HexGuard Centralized Theme Variables (Dark Default, Light, System) */
+
+:root,
+[data-theme="dark"] {
+  --bg-main: #0B1220;
+  --bg-sidebar: #0F172A;
+  --bg-topbar: #0F172A;
+  --bg-card: #111827;
+  --bg-card-secondary: #172033;
+  --bg-input: #0B1220;
+  --bg-hover: #1E293B;
+  --bg-code: #090F1A;
+
+  --border-color: #263244;
+  --border-subtle: #1E293B;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+
+  --accent-primary: #3B82F6;
+  --accent-primary-hover: #2563EB;
+  --accent-primary-soft: rgba(59, 130, 246, 0.14);
+
+  --sev-critical: #EF4444;
+  --sev-critical-bg: rgba(239, 68, 68, 0.14);
+  --sev-high: #F97316;
+  --sev-high-bg: rgba(249, 115, 22, 0.14);
+  --sev-medium: #F59E0B;
+  --sev-medium-bg: rgba(245, 158, 11, 0.14);
+  --sev-low: #3B82F6;
+  --sev-low-bg: rgba(59, 130, 246, 0.14);
+  --sev-info: #94A3B8;
+  --sev-info-bg: rgba(148, 163, 184, 0.14);
+
+  --status-success: #10B981;
+  --status-success-bg: rgba(16, 185, 129, 0.14);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --chart-grid: rgba(148, 163, 184, 0.12);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg-main: #F8FAFC;
+  --bg-sidebar: #FFFFFF;
+  --bg-topbar: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-card-secondary: #F1F5F9;
+  --bg-input: #FFFFFF;
+  --bg-hover: #F1F5F9;
+  --bg-code: #F8FAFC;
+
+  --border-color: #E2E8F0;
+  --border-subtle: #EDF2F7;
+
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+
+  --accent-primary: #2563EB;
+  --accent-primary-hover: #1D4ED8;
+  --accent-primary-soft: rgba(37, 99, 235, 0.10);
+
+  --sev-critical: #DC2626;
+  --sev-critical-bg: rgba(220, 38, 38, 0.10);
+  --sev-high: #EA580C;
+  --sev-high-bg: rgba(234, 88, 12, 0.10);
+  --sev-medium: #D97706;
+  --sev-medium-bg: rgba(217, 119, 6, 0.10);
+  --sev-low: #2563EB;
+  --sev-low-bg: rgba(37, 99, 235, 0.10);
+  --sev-info: #64748B;
+  --sev-info-bg: rgba(100, 116, 139, 0.12);
+
+  --status-success: #059669;
+  --status-success-bg: rgba(5, 150, 105, 0.10);
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.10);
+  --chart-grid: rgba(15, 23, 42, 0.08);
+  color-scheme: light;
+}

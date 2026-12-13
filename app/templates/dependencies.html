@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Dependency Security — HexGuard{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">Dependency Security (SCA)</h1>
+    <p class="hg-page-subtitle">Vulnerable packages with CVEs are strictly separated from outdated-only packages across ecosystems.</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a class="hg-btn hg-btn-sm" href="{{ url_for('operations.api_dependencies_sbom', format='cyclonedx', project_id=filters.project_id) }}">Export CycloneDX SBOM</a>
+    <a class="hg-btn hg-btn-sm" href="{{ url_for('operations.api_dependencies_sbom', format='spdx', project_id=filters.project_id) }}">Export SPDX SBOM</a>
+    <a class="hg-btn hg-btn-sm hg-btn-primary" href="{{ url_for('operations.api_dependencies_export', format='csv', project_id=filters.project_id) }}">Export CSV</a>
+  </div>
+</div>
+
+<!-- KPI Separation Banner -->
+<section class="hg-kpi-grid" style="margin-bottom:18px;">
+  <div class="hg-kpi-card">
+    <span class="hg-kpi-label">Total Packages</span>
+    <span class="hg-kpi-value">{{ counts.total }}</span>
+  </div>
+  <div class="hg-kpi-card">
+    <span class="hg-kpi-label">Known Vulnerable (CVE)</span>
+    <span class="hg-kpi-value" style="color:var(--sev-critical);">{{ counts.vulnerable }}</span>
+  </div>
+  <div class="hg-kpi-card">
+    <span class="hg-kpi-label">Outdated Only (No Known CVE)</span>
+    <span class="hg-kpi-value" style="color:var(--sev-medium);">{{ counts.outdated_only }}</span>
+  </div>
+  <div class="hg-kpi-card">
+    <span class="hg-kpi-label">Up-to-Date</span>
+    <span class="hg-kpi-value" style="color:var(--status-success);">{{ counts.current }}</span>
+  </div>
+</section>
+
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+  <div class="hg-tabs" style="margin-bottom:0;">
+    <a class="hg-tab-btn {% if view_tab == 'all' %}active{% endif %}" href="{{ url_for('operations.dependencies_page', view='all', project_id=filters.project_id, ecosystem=filters.ecosystem) }}">All ({{ counts.total }})</a>
+    <a class="hg-tab-btn {% if view_tab == 'vulnerable' %}active{% endif %}" href="{{ url_for('operations.dependencies_page', view='vulnerable', project_id=filters.project_id, ecosystem=filters.ecosystem) }}">Vulnerable Packages ({{ counts.vulnerable }})</a>
+    <a class="hg-tab-btn {% if view_tab == 'outdated' %}active{% endif %}" href="{{ url_for('operations.dependencies_page', view='outdated', project_id=filters.project_id, ecosystem=filters.ecosystem) }}">Outdated Only ({{ counts.outdated_only }})</a>
+  </div>
+
+  <form style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" method="get">
+    <input type="hidden" name="view" value="{{ view_tab }}">
+    <label class="hg-sr-only" for="hgDepProjFilter">Project</label>
+    <select id="hgDepProjFilter" class="hg-select hg-select-compact" name="project_id">
+      <option value="">All Projects</option>
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if filters.project_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+      {% endfor %}
+    </select>
+    <label class="hg-sr-only" for="hgDepEcoFilter">Ecosystem</label>
+    <select id="hgDepEcoFilter" class="hg-select hg-select-compact" name="ecosystem">
+      <option value="">All Ecosystems</option>
+      {% for eco in ecosystems %}
+        <option value="{{ eco }}" {% if filters.ecosystem == eco %}selected{% endif %}>{{ eco }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="hg-btn hg-btn-sm hg-btn-primary">Filter</button>
+  </form>
+</div>
+
+<div class="hg-card">
+  <div class="hg-table-wrap">
+    <table class="hg-table">
+      <thead><tr><th>Package</th><th>Ecosystem</th><th>Installed</th><th>Classification</th><th>Fixed / Latest</th><th>CVE References</th><th>Manifest</th></tr></thead>
+      <tbody>
+        {% for row in dependencies %}
+          {% set d = row.obj %}
+          <tr>
+            <td><strong>{{ d.package_name }}</strong> <span style="font-size:11px;color:var(--text-muted);">({{ d.dependency_scope }})</span></td>
+            <td>{{ d.ecosystem }}</td>
+            <td class="mono">{{ d.installed_version }}</td>
+            <td>
+              {% if d.is_vulnerable %}
+                <span class="hg-badge hg-sev-{{ d.severity | lower }}">Vulnerable ({{ d.severity }})</span>
+              {% elif d.is_outdated %}
+                <span class="hg-badge hg-sev-medium">Outdated Only</span>
+              {% else %}
+                <span class="hg-badge hg-status-ok">Current</span>
+              {% endif %}
+            </td>
+            <td class="mono" style="font-size:12px;">{{ d.fixed_version or d.latest_version or '-' }}</td>
+            <td class="mono" style="font-size:11.5px;">{{ row.cves | join(', ') if row.cves else '-' }}</td>
+            <td class="mono" style="font-size:12px;">{{ d.manifest_path }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7"><div class="hg-empty-state"><h3>No Dependency Manifests Matching Filter</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

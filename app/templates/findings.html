@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Security Findings — HexGuard{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">Security Findings Center</h1>
+    <p class="hg-page-subtitle">Filter, sort, and triage static analysis and manual findings ({{ result.total }} matching).</p>
+  </div>
+</div>
+
+<form class="hg-card" style="padding:14px 18px;margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;" method="get">
+  <label class="hg-sr-only" for="hgFindingsSearch">Search Findings</label>
+  <input id="hgFindingsSearch" class="hg-input" style="max-width:240px;" type="search" name="search" value="{{ filters.search }}" placeholder="Search title, file, rule, CWE...">
+
+  <label class="hg-sr-only" for="hgFindingsProject">Project Filter</label>
+  <select id="hgFindingsProject" class="hg-select hg-select-compact" name="project_id">
+    <option value="">All Projects</option>
+    {% for p in projects %}
+      <option value="{{ p.id }}" {% if filters.project_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+    {% endfor %}
+  </select>
+
+  <label class="hg-sr-only" for="hgFindingsSeverity">Severity Filter</label>
+  <select id="hgFindingsSeverity" class="hg-select hg-select-compact" name="severity">
+    <option value="">All Severities</option>
+    {% for s in ['Critical', 'High', 'Medium', 'Low', 'Informational'] %}
+      <option value="{{ s }}" {% if filters.severity == s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+
+  <label class="hg-sr-only" for="hgFindingsLanguage">Language Filter</label>
+  <select id="hgFindingsLanguage" class="hg-select hg-select-compact" name="language">
+    <option value="">All Languages</option>
+    {% for lang in languages %}
+      <option value="{{ lang }}" {% if filters.language == lang %}selected{% endif %}>{{ lang }}</option>
+    {% endfor %}
+  </select>
+
+  <label class="hg-sr-only" for="hgFindingsCategory">Category Filter</label>
+  <select id="hgFindingsCategory" class="hg-select hg-select-compact" name="category">
+    <option value="">All Categories</option>
+    {% for cat in categories %}
+      <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+    {% endfor %}
+  </select>
+
+  <label class="hg-sr-only" for="hgFindingsStatus">Status Filter</label>
+  <select id="hgFindingsStatus" class="hg-select hg-select-compact" name="status">
+    <option value="">All Statuses</option>
+    {% for st in valid_statuses %}
+      <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+    {% endfor %}
+  </select>
+
+  <label class="hg-sr-only" for="hgFindingsProvenance">Source Filter</label>
+  <select id="hgFindingsProvenance" class="hg-select hg-select-compact" name="provenance">
+    <option value="">Automated + Manual</option>
+    <option value="automated" {% if filters.provenance == 'automated' %}selected{% endif %}>Automated SAST/SCA</option>
+    <option value="manual" {% if filters.provenance == 'manual' %}selected{% endif %}>Manual Review</option>
+  </select>
+
+  <label class="hg-sr-only" for="hgFindingsSort">Sort By</label>
+  <select id="hgFindingsSort" class="hg-select hg-select-compact" name="sort_by">
+    <option value="severity" {% if filters.sort_by == 'severity' %}selected{% endif %}>Sort: Severity</option>
+    <option value="file" {% if filters.sort_by == 'file' %}selected{% endif %}>Sort: File Path</option>
+    <option value="status" {% if filters.sort_by == 'status' %}selected{% endif %}>Sort: Status</option>
+  </select>
+
+  <button type="submit" class="hg-btn hg-btn-primary">Apply</button>
+  <a href="{{ url_for('operations.findings_page') }}" class="hg-btn">Reset</a>
+</form>
+
+<!-- Bulk Triage Toolbar -->
+<div class="hg-card" style="padding:10px 18px;margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+    <span id="hgBulkSelectedCount" style="font-size:12.5px;color:var(--text-secondary);">0 selected</span>
+    <label class="hg-sr-only" for="hgBulkStatusSel">Bulk Status</label>
+    <select id="hgBulkStatusSel" class="hg-select hg-select-compact">
+      {% for st in valid_statuses %}
+        <option value="{{ st }}">{{ st }}</option>
+      {% endfor %}
+    </select>
+    <label class="hg-sr-only" for="hgBulkReasonInput">Suppression or Resolution Reason</label>
+    <input id="hgBulkReasonInput" class="hg-input" style="max-width:240px;" type="text" placeholder="Optional reason / note...">
+    <button id="hgBulkApplyBtn" type="button" class="hg-btn hg-btn-sm hg-btn-primary" disabled>Apply Bulk Status</button>
+  </div>
+  <div style="font-size:12px;color:var(--text-secondary);">Page {{ result.page }} of {{ result.total_pages }}</div>
+</div>
+
+<div id="hgBulkFeedback" class="hg-alert hg-hidden"></div>
+
+<div class="hg-card">
+  <div class="hg-table-wrap">
+    <table class="hg-table">
+      <thead>
+        <tr>
+          <th style="width:32px;">
+            <label class="hg-sr-only" for="hgSelectAllFindings">Select All Findings</label>
+            <input id="hgSelectAllFindings" type="checkbox">
+          </th>
+          <th>Severity</th>
+          <th>Vulnerability</th>
+          <th>Language</th>
+          <th>File &amp; Line</th>
+          <th>CWE / OWASP</th>
+          <th>Scanner / Source</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in result['items'] %}
+          <tr>
+            <td>
+              <label class="hg-sr-only" for="hgFindChk-{{ f.id }}">Select {{ f.title }}</label>
+              <input id="hgFindChk-{{ f.id }}" type="checkbox" class="hg-finding-check" value="{{ f.id }}">
+            </td>
+            <td><span class="hg-badge hg-sev-{{ f.severity | lower }}">{{ f.severity }}</span></td>
+            <td>
+              <a href="{{ url_for('operations.finding_detail_page', finding_id=f.id) }}"><strong>{{ f.title }}</strong></a>
+              <div style="font-size:11.5px;color:var(--text-secondary);">{{ f.category }}</div>
+            </td>
+            <td>{{ f.language }}</td>
+            <td class="mono" style="font-size:12px;">{{ f.file_path }}:{{ f.line_start }}</td>
+            <td style="font-size:12px;">
+              <span class="mono">{{ f.cwe_id or '-' }}</span>
+              <div style="font-size:11px;color:var(--text-muted);">{{ f.owasp_category or '' }}</div>
+            </td>
+            <td style="font-size:12px;">
+              {{ f.scanner_name }}
+              {% if f.provenance == 'manual' %}
+                <span class="hg-badge hg-status-accent">Manual</span>
+              {% endif %}
+            </td>
+            <td><span class="hg-badge hg-status-muted">{{ f.status }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8"><div class="hg-empty-state"><h3>No Matching Findings</h3><p>Run a scan or adjust your filters.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if result.total_pages > 1 %}
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+  {% if result.page > 1 %}
+    <a class="hg-btn hg-btn-sm" href="{{ url_for('operations.findings_page', page=result.page - 1, project_id=filters.project_id, severity=filters.severity, language=filters.language, category=filters.category, status=filters.status, provenance=filters.provenance, sort_by=filters.sort_by, search=filters.search) }}">Previous</a>
+  {% endif %}
+  {% if result.page < result.total_pages %}
+    <a class="hg-btn hg-btn-sm" href="{{ url_for('operations.findings_page', page=result.page + 1, project_id=filters.project_id, severity=filters.severity, language=filters.language, category=filters.category, status=filters.status, provenance=filters.provenance, sort_by=filters.sort_by, search=filters.search) }}">Next</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/findings.js') }}"></script>
+{% endblock %}

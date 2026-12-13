@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Vulnerability Intelligence — HexGuard{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">Vulnerability Intelligence & Coverage Matrix</h1>
+    <p class="hg-page-subtitle">Honest scanner coverage across supported languages plus authoritative CWE & OWASP Top 10 taxonomy.</p>
+  </div>
+</div>
+
+<div class="hg-alert hg-alert-info">
+  <strong>Coverage Transparency:</strong> Recognizing a file extension never implies complete security coverage. HexGuard distinguishes between <strong>Full</strong> (deep AST + external SAST/SCA), <strong>Partial</strong> (built-in rules/patterns), <strong>Unsupported</strong>, and <strong>Failed</strong>.
+</div>
+
+<div class="hg-card" style="margin-bottom:20px;">
+  <div class="hg-card-header"><h2 class="hg-card-title">Supported Languages, Formats & Manifests ({{ languages | length }})</h2></div>
+  <div class="hg-table-wrap">
+    <table class="hg-table">
+      <thead><tr><th>Language / Format</th><th>Category</th><th>Group</th><th>Built-in Depth</th><th>External Integrations</th></tr></thead>
+      <tbody>
+        {% for item in languages %}
+          <tr>
+            <td><strong>{{ item.name }}</strong></td>
+            <td>{{ item.category }}</td>
+            <td>{{ item.group }}</td>
+            <td><span class="hg-badge hg-status-accent">{{ item.builtin_depth }}</span></td>
+            <td style="font-size:12px;color:var(--text-secondary);">{{ item.external_engines | join(', ') or 'Built-in rules only' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="hg-card">
+  <div class="hg-card-header"><h2 class="hg-card-title">CWE & OWASP Top 10 (2021) Reference Catalog</h2></div>
+  <div class="hg-table-wrap">
+    <table class="hg-table">
+      <thead><tr><th>CWE</th><th>Weakness Title</th><th>OWASP Category</th><th>Summary</th></tr></thead>
+      <tbody>
+        {% for cwe in cwes %}
+          <tr>
+            <td class="mono"><a href="{{ cwe.url }}" target="_blank" rel="noopener">{{ cwe.cwe_id }}</a></td>
+            <td><strong>{{ cwe.title }}</strong></td>
+            <td><span class="hg-badge hg-status-muted">{{ cwe.owasp_category }}</span></td>
+            <td style="font-size:12.5px;color:var(--text-secondary);">{{ cwe.summary }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

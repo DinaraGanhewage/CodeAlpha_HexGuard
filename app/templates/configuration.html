@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Configuration Security — HexGuard{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">Configuration &amp; Infrastructure Security</h1>
+    <p class="hg-page-subtitle">Security posture for Dockerfile, Docker Compose, Kubernetes, Terraform, CloudFormation, and web servers ({{ total }} findings).</p>
+  </div>
+</div>
+
+<div id="hgOpsAlert" class="hg-alert hg-hidden"></div>
+
+<form class="hg-card" style="padding:14px 18px;margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;" method="get">
+  <label class="hg-sr-only" for="hgCfgProject">Project</label>
+  <select id="hgCfgProject" class="hg-select hg-select-compact" name="project_id">
+    <option value="">All Projects</option>
+    {% for p in projects %}
+      <option value="{{ p.id }}" {% if filters.project_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+    {% endfor %}
+  </select>
+  <label class="hg-sr-only" for="hgCfgSev">Severity</label>
+  <select id="hgCfgSev" class="hg-select hg-select-compact" name="severity">
+    <option value="">All Severities</option>
+    {% for s in ['Critical', 'High', 'Medium', 'Low'] %}
+      <option value="{{ s }}" {% if filters.severity == s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <label class="hg-sr-only" for="hgCfgStatus">Status</label>
+  <select id="hgCfgStatus" class="hg-select hg-select-compact" name="status">
+    <option value="">All Statuses</option>
+    {% for st in valid_statuses %}
+      <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="hg-btn hg-btn-primary">Filter</button>
+  <a href="{{ url_for('operations.configuration_page') }}" class="hg-btn">Reset</a>
+</form>
+
+<div class="hg-card">
+  <div class="hg-table-wrap">
+    <table class="hg-table">
+      <thead><tr><th>Severity</th><th>Issue</th><th>Format</th><th>File &amp; Line</th><th>CWE</th><th>Status</th><th>Quick Triage</th></tr></thead>
+      <tbody>
+        {% for f in findings %}
+          <tr>
+            <td><span class="hg-badge hg-sev-{{ f.severity | lower }}">{{ f.severity }}</span></td>
+            <td><a href="{{ url_for('operations.finding_detail_page', finding_id=f.id) }}"><strong>{{ f.title }}</strong></a></td>
+            <td>{{ f.language }}</td>
+            <td class="mono" style="font-size:12px;">{{ f.file_path }}:{{ f.line_start }}</td>
+            <td class="mono" style="font-size:12px;">{{ f.cwe_id or '-' }}</td>
+            <td><span class="hg-badge hg-status-muted">{{ f.status }}</span></td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="hg-btn hg-btn-sm hg-quick-status-btn" data-finding-id="{{ f.id }}" data-status="Resolved" data-context="configuration">Resolve</button>
+              <button type="button" class="hg-btn hg-btn-sm hg-quick-status-btn" data-finding-id="{{ f.id }}" data-status="Accepted Risk" data-context="configuration">Accept Risk</button>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7"><div class="hg-empty-state"><h3>No Configuration Misconfigurations Detected</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/findings.js') }}"></script>
+{% endblock %}

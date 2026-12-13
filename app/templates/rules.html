@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Security Rules — HexGuard{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">Security Rules Management</h1>
+    <p class="hg-page-subtitle">Built-in multi-language rules and validated custom YAML security rules ({{ rules | length }} matching).</p>
+  </div>
+</div>
+
+<div id="hgRuleFeedback" class="hg-alert hg-hidden"></div>
+
+<!-- Filters -->
+<form class="hg-card" style="padding:14px 18px;margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;" method="get">
+  <label class="hg-sr-only" for="hgRuleSearch">Search Rules</label>
+  <input id="hgRuleSearch" class="hg-input" style="max-width:240px;" type="search" name="search" value="{{ filters.search }}" placeholder="Search rule ID, name, CWE...">
+
+  <label class="hg-sr-only" for="hgRuleLang">Language</label>
+  <input id="hgRuleLang" class="hg-input" style="max-width:160px;" type="text" name="language" value="{{ filters.language }}" placeholder="Language (e.g. python)">
+
+  <label class="hg-sr-only" for="hgRuleCategory">Category</label>
+  <select id="hgRuleCategory" class="hg-select hg-select-compact" name="category">
+    <option value="">All Categories</option>
+    {% for cat in categories %}
+      <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+    {% endfor %}
+  </select>
+
+  <label class="hg-sr-only" for="hgRuleEngine">Engine</label>
+  <select id="hgRuleEngine" class="hg-select hg-select-compact" name="engine_name">
+    <option value="">All Engines</option>
+    {% for eng in engines %}
+      <option value="{{ eng.name }}" {% if filters.engine_name == eng.name %}selected{% endif %}>{{ eng.display_name }}</option>
+    {% endfor %}
+  </select>
+
+  <button type="submit" class="hg-btn hg-btn-primary">Filter</button>
+  <a href="{{ url_for('operations.rules_page') }}" class="hg-btn">Reset</a>
+</form>
+
+<!-- Rules Table -->
+<div class="hg-card" style="margin-bottom:20px;">
+  <div class="hg-table-wrap">
+    <table class="hg-table">
+      <thead><tr><th>Rule ID</th><th>Name &amp; Description</th><th>Languages</th><th>Category</th><th>Severity</th><th>CWE</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for item in rules %}
+          {% set r = item.obj %}
+          <tr>
+            <td class="mono" style="font-size:12px;">
+              <strong>{{ r.rule_id }}</strong>
+              {% if r.is_custom %}<div><span class="hg-badge hg-status-accent">Custom</span></div>{% endif %}
+            </td>
+            <td>
+              <strong>{{ r.name }}</strong>
+              <div style="font-size:11.5px;color:var(--text-secondary);max-width:340px;">{{ r.description }}</div>
+            </td>
+            <td style="font-size:12px;">{{ r.language }}</td>
+            <td style="font-size:12px;">{{ r.category }}</td>
+            <td>
+              <label class="hg-sr-only" for="hgRuleSev-{{ r.id }}">Severity for {{ r.rule_id }}</label>
+              <select id="hgRuleSev-{{ r.id }}" class="hg-select hg-select-compact hg-rule-sev-select" data-rule-id="{{ r.id }}">
+                {% for s in ['Critical', 'High', 'Medium', 'Low', 'Informational'] %}
+                  <option value="{{ s }}" {% if r.severity == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td class="mono" style="font-size:12px;">{{ r.cwe_id or '-' }}</td>
+            <td>
+              {% if not r.is_supported %}
+                <span class="hg-badge hg-sev-medium">Unsupported</span>
+              {% elif r.is_enabled %}
+                <span class="hg-badge hg-status-ok">Enabled</span>
+              {% else %}
+                <span class="hg-badge hg-status-muted">Disabled</span>
+              {% endif %}
+            </td>
+            <td>
+              <button type="button" class="hg-btn hg-btn-sm hg-rule-toggle-btn" data-rule-id="{{ r.id }}" data-enabled="{{ '1' if r.is_enabled else '0' }}">
+                {{ 'Disable' if r.is_enabled else 'Enable' }}
+              </button>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8"><div class="hg-empty-state"><h3>No Security Rules Matching Filter</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Custom YAML Rule Creator -->
+<div class="hg-card">
+  <div class="hg-card-header">
+    <h2 class="hg-card-title">Add Custom Security Rule (YAML)</h2>
+    <button id="hgLoadSampleRuleBtn" type="button" class="hg-btn hg-btn-sm">Load Sample Rule</button>
+  </div>
+  <div class="hg-card-body">
+    <form id="hgCustomRuleForm">
+      <div class="hg-form-group">
+        <label class="hg-label" for="hgCustomRuleYaml">YAML Rule Definition (validated for syntax &amp; regex safety before saving)</label>
+        <textarea id="hgCustomRuleYaml" class="hg-textarea mono" rows="7" placeholder="rule_id: HG-CUSTOM-001&#10;name: My Custom Rule&#10;languages: [Python]&#10;category: Custom&#10;severity: Medium&#10;pattern: &quot;unsafe_call\\(&quot;&#10;description: Explanation..."></textarea>
+      </div>
+      <button type="submit" class="hg-btn hg-btn-primary">Validate &amp; Save Custom Rule</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/findings.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Live Monitor — HexGuard{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">Real-Time Code Analysis — Live Monitor</h1>
+    <p class="hg-page-subtitle">Watchdog directory monitoring with debounced incremental analysis and live WebSocket streaming.</p>
+  </div>
+  <span id="hgMonitorStateBadge" class="hg-badge {% if monitor_status.state == 'monitoring' %}hg-status-ok{% elif monitor_status.state == 'paused' %}hg-sev-medium{% else %}hg-status-muted{% endif %}">
+    {{ monitor_status.state | upper }}
+  </span>
+</div>
+
+<div id="hgMonitorError" class="hg-alert hg-alert-error hg-hidden"></div>
+
+<!-- Monitor Controls -->
+<div class="hg-card" style="margin-bottom:18px;">
+  <div class="hg-card-header"><h2 class="hg-card-title">Watchdog Session Controls</h2></div>
+  <div class="hg-card-body">
+    <div class="hg-grid-2" style="margin-bottom:12px;">
+      <div class="hg-form-group" style="margin-bottom:0;">
+        <label class="hg-label" for="hgMonitorProjectSelect">Target Project</label>
+        <select id="hgMonitorProjectSelect" class="hg-select">
+          <option value="">Auto-create project from directory</option>
+          {% for p in projects %}
+            <option value="{{ p.id }}" data-path="{{ (p.setting.watch_path if p.setting and p.setting.watch_path else p.source_location) or '' }}" {% if monitor_status.project_id == p.id %}selected{% endif %}>
+              {{ p.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="hg-form-group" style="margin-bottom:0;">
+        <label class="hg-label" for="hgMonitorDirInput">Monitored Directory Path</label>
+        <input id="hgMonitorDirInput" class="hg-input" type="text" value="{{ monitor_status.directory or '' }}" placeholder="D:\path\to\project">
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <button id="hgMonStartBtn" type="button" class="hg-btn hg-btn-primary">Start Monitoring</button>
+      <button id="hgMonPauseBtn" type="button" class="hg-btn">Pause</button>
+      <button id="hgMonResumeBtn" type="button" class="hg-btn">Resume</button>
+      <button id="hgMonStopBtn" type="button" class="hg-btn hg-btn-danger">Stop Monitoring</button>
+      <span style="margin-left:auto;font-size:12px;color:var(--text-secondary);">
+        Default Exclusions: <span class="mono">.git, node_modules, .venv, __pycache__, dist, build</span>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Live Counters -->
+<section class="hg-kpi-grid">
+  <div class="hg-kpi-card">
+    <span class="hg-kpi-label">Current File</span>
+    <span id="hgMonCurrentFile" class="mono" style="font-size:13px;font-weight:600;word-break:break-all;">{{ monitor_status.current_file or 'Idle' }}</span>
+    <span id="hgMonActiveScanner" class="hg-kpi-meta">{{ monitor_status.active_scanner or 'Waiting for file save events' }}</span>
+  </div>
+  <div class="hg-kpi-card">
+    <span class="hg-kpi-label">Files Analyzed / Queued</span>
+    <span class="hg-kpi-value"><span id="hgMonScannedCount">{{ monitor_status.files_scanned }}</span> / <span id="hgMonRemainingCount">{{ monitor_status.files_remaining }}</span></span>
+    <span class="hg-kpi-meta">Incremental per-file scans</span>
+  </div>
+  <div class="hg-kpi-card">
+    <span class="hg-kpi-label">Critical / High</span>
+    <span class="hg-kpi-value"><span id="hgMonCrit" style="color:var(--sev-critical);">{{ monitor_status.severity_counts.Critical }}</span> / <span id="hgMonHigh" style="color:var(--sev-high);">{{ monitor_status.severity_counts.High }}</span></span>
+    <span class="hg-kpi-meta">High-priority live detections</span>
+  </div>
+  <div class="hg-kpi-card">
+    <span class="hg-kpi-label">Medium / Low</span>
+    <span class="hg-kpi-value"><span id="hgMonMed" style="color:var(--sev-medium);">{{ monitor_status.severity_counts.Medium }}</span> / <span id="hgMonLow" style="color:var(--sev-low);">{{ monitor_status.severity_counts.Low }}</span></span>
+    <span class="hg-kpi-meta">Moderate & hardening issues</span>
+  </div>
+</section>
+
+<!-- Streams -->
+<div class="hg-grid-2">
+  <div class="hg-card">
+    <div class="hg-card-header"><h2 class="hg-card-title">Live File Activity Feed</h2></div>
+    <div class="hg-table-wrap" style="max-height:380px;overflow-y:auto;">
+      <table class="hg-table">
+        <thead><tr><th>Event</th><th>File</th><th>Language</th><th>Scanner</th><th>Findings</th></tr></thead>
+        <tbody id="hgMonEventsBody">
+          {% for ev in monitor_status.recent_events %}
+            <tr>
+              <td><span class="hg-badge hg-status-accent">{{ ev.event_type }}</span></td>
+              <td class="mono" style="font-size:12px;">{{ ev.file_path }}</td>
+              <td>{{ ev.language }}</td>
+              <td style="font-size:12px;">{{ ev.scanner }}</td>
+              <td>{{ ev.findings_count }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" style="color:var(--text-secondary);">Start monitoring and edit or save a file to observe live incremental analysis.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="hg-card">
+    <div class="hg-card-header"><h2 class="hg-card-title">Live Detected Findings</h2></div>
+    <div class="hg-table-wrap" style="max-height:380px;overflow-y:auto;">
+      <table class="hg-table">
+        <thead><tr><th>Severity</th><th>Vulnerability</th><th>Location</th><th>CWE</th></tr></thead>
+        <tbody id="hgMonFindingsBody">
+          {% for f in monitor_status.recent_findings %}
+            <tr>
+              <td><span class="hg-badge hg-sev-{{ f.severity | lower }}">{{ f.severity }}</span></td>
+              <td><a href="/findings/{{ f.id }}"><strong>{{ f.title }}</strong></a></td>
+              <td class="mono" style="font-size:12px;">{{ f.file_path }}:{{ f.line_start }}</td>
+              <td class="mono" style="font-size:12px;">{{ f.cwe_id or '-' }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" style="color:var(--text-secondary);">No live findings recorded in current session.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/live_monitor.js') }}"></script>
+{% endblock %}

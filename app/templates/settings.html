@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Settings — HexGuard{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">Settings & Preferences</h1>
+    <p class="hg-page-subtitle">Configure UI appearance, scan defaults, and offline/network privacy controls.</p>
+  </div>
+</div>
+
+<div class="hg-grid-2">
+  <div class="hg-card">
+    <div class="hg-card-header"><h2 class="hg-card-title">Appearance & Theme</h2></div>
+    <div class="hg-card-body">
+      <p style="color:var(--text-secondary);margin-top:0;">Theme preference persists in database across sessions and updates all charts, tables, and dialogs immediately.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+        <button type="button" class="hg-btn" data-theme-choice="dark">Dark Mode</button>
+        <button type="button" class="hg-btn" data-theme-choice="light">Light Mode</button>
+        <button type="button" class="hg-btn" data-theme-choice="system">System Default</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hg-card">
+    <div class="hg-card-header"><h2 class="hg-card-title">Scan & Privacy Preferences</h2></div>
+    <form id="hgSettingsForm" class="hg-card-body">
+      <div class="hg-form-group">
+        <label class="hg-label" for="hgSetProfile">Default Scan Profile</label>
+        <select id="hgSetProfile" class="hg-select">
+          {% for prof in ['quick', 'standard', 'deep', 'changed', 'custom'] %}
+            <option value="{{ prof }}" {% if pref.default_scan_profile == prof %}selected{% endif %}>{{ prof | title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="hg-form-group">
+        <label class="hg-label" for="hgSetPageSize">Findings Per Page</label>
+        <input id="hgSetPageSize" class="hg-input" type="number" min="10" max="100" value="{{ pref.items_per_page }}">
+      </div>
+      <div class="hg-form-group">
+        <label class="hg-check-pill">
+          <input id="hgSetNetwork" type="checkbox" {% if pref.enable_network_advisory %}checked{% endif %}>
+          <span>Allow Optional Network CVE Advisory Lookups (pip-audit / OSV / Trivy DB)</span>
+        </label>
+        <small style="color:var(--text-secondary);display:block;margin-top:4px;">Source code is never transmitted to external AI services. When enabled, only dependency names and versions are queried.</small>
+      </div>
+      <button type="submit" class="hg-btn hg-btn-primary">Save Preferences</button>
+      <span id="hgSetStatusMsg" style="margin-left:10px;font-size:12.5px;color:var(--status-success);"></span>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("hgSettingsForm");
+  if (form) {
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const resp = await fetch("/api/settings/preferences", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          default_scan_profile: document.getElementById("hgSetProfile").value,
+          items_per_page: Number(document.getElementById("hgSetPageSize").value),
+          enable_network_advisory: document.getElementById("hgSetNetwork").checked,
+        }),
+      });
+      if (resp.ok) document.getElementById("hgSetStatusMsg").textContent = "Preferences saved.";
+    };
+  }
+});
+</script>
+{% endblock %}

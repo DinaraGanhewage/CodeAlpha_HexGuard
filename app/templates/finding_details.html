@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}{{ finding.title }} — Finding Details — HexGuard{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">{{ finding.title }}</h1>
+    <p class="hg-page-subtitle">
+      <span class="hg-badge hg-sev-{{ finding.severity | lower }}">{{ finding.severity }}</span>
+      <span class="hg-badge hg-status-accent">{{ finding.confidence }} Confidence</span>
+      <span class="hg-badge hg-status-muted">{{ finding.provenance | title }}</span>
+      • <span class="mono">{{ finding.file_path }}:{{ finding.line_start }}</span> ({{ finding.language }})
+    </p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="{{ url_for('explorer.code_explorer_page', project_id=finding.project_id, scan_id=finding.scan_id) }}" class="hg-btn">Open in Code Explorer</a>
+    <a href="{{ url_for('operations.findings_page') }}" class="hg-btn">Back to Findings</a>
+  </div>
+</div>
+
+<div class="hg-alert hg-alert-info" style="font-size:12.5px;">
+  {% if finding.provenance == 'manual' %}
+    <strong>Manual Code Review Finding:</strong> Documented by a security reviewer. Verify remediation thoroughly before closing.
+  {% else %}
+    <strong>Static Analysis Notice:</strong> Pattern-based SAST/SCA detection indicates a potentially insecure construct; runtime exploitability depends on caller context and sanitization controls.
+  {% endif %}
+</div>
+
+<div id="hgFindingDetailAlert" class="hg-alert hg-hidden"></div>
+
+<div class="hg-grid-2" style="margin-bottom:18px;">
+  <div class="hg-card">
+    <div class="hg-card-header"><h2 class="hg-card-title">Vulnerable Code &amp; Context</h2></div>
+    <div class="hg-card-body">
+      <pre class="mono" style="background:var(--bg-code);border:1px solid var(--border-color);padding:14px;border-radius:8px;overflow-x:auto;font-size:12.5px;margin:0;">{% if finding.context_before %}{{ finding.context_before }}
+{% endif %}<mark style="background:var(--sev-critical-bg);color:var(--text-primary);padding:1px 3px;">{{ finding.code_snippet or '' }}</mark>{% if finding.context_after %}
+{{ finding.context_after }}{% endif %}</pre>
+      <div style="margin-top:14px;">
+        <strong>Technical Explanation:</strong>
+        <p style="color:var(--text-secondary);margin-top:4px;">{{ finding.description }}</p>
+        <strong>Potential Security Impact:</strong>
+        <p style="color:var(--text-secondary);margin-top:4px;">{{ finding.impact }}</p>
+      </div>
+      {% if references %}
+        <div style="margin-top:14px;">
+          <strong>Documentation References:</strong>
+          <ul style="margin:6px 0 0 18px;font-size:12.5px;">
+            {% for ref in references %}
+              <li><a href="{{ ref }}" target="_blank" rel="noopener noreferrer">{{ ref }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="hg-card">
+    <div class="hg-card-header"><h2 class="hg-card-title">Secure Coding Recommendation &amp; Triage</h2></div>
+    <div class="hg-card-body">
+      <p style="margin-top:0;"><strong>Recommended Fix:</strong> {{ finding.recommendation }}</p>
+      {% if finding.secure_code_example %}
+        <p class="hg-label">Recommended Secure Alternative ({{ finding.language }})</p>
+        <pre style="margin:0 0 14px;border:1px solid var(--status-success);border-radius:8px;overflow-x:auto;"><code data-highlight="1" style="font-size:12.5px;background:var(--bg-code);">{{ finding.secure_code_example }}</code></pre>
+      {% endif %}
+      <div style="font-size:12.5px;color:var(--text-secondary);margin:14px 0;">
+        <strong>Project:</strong> {{ finding.project.name if finding.project else finding.project_id }} •
+        <strong>CWE:</strong> {{ finding.cwe_id or 'N/A' }} • <strong>OWASP:</strong> {{ finding.owasp_category or 'N/A' }}<br>
+        <strong>Scanner:</strong> {{ finding.scanner_name }} • <strong>Rule:</strong> <span class="mono">{{ finding.rule_id }}</span>
+      </div>
+
+      <form id="hgStatusForm" data-finding-id="{{ finding.id }}" style="border-top:1px solid var(--border-color);padding-top:14px;">
+        <div class="hg-form-group">
+          <label class="hg-label" for="hgFindingStatusSel">Finding Status</label>
+          <select id="hgFindingStatusSel" class="hg-select">
+            {% for st in valid_statuses %}
+              <option value="{{ st }}" {% if finding.status == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="hg-form-group">
+          <label class="hg-label" for="hgFindingReason">Suppression / Triage Reason</label>
+          <input id="hgFindingReason" class="hg-input" type="text" value="{{ finding.suppression_reason or '' }}" placeholder="e.g., Mitigated by WAF / parameterized layer">
+        </div>
+        <div class="hg-form-group">
+          <label class="hg-label" for="hgFindingNote">Reviewer Notes</label>
+          <textarea id="hgFindingNote" class="hg-textarea" rows="2">{{ finding.reviewer_notes or '' }}</textarea>
+        </div>
+        <button type="submit" class="hg-btn hg-btn-primary">Update Status</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Finding Status Audit History -->
+<div class="hg-card">
+  <div class="hg-card-header"><h2 class="hg-card-title">Status Transition History</h2></div>
+  <div class="hg-card-body">
+    {% if status_history %}
+      <ul class="hg-feed-list">
+        {% for h in status_history %}
+          <li class="hg-feed-item">
+            <div>
+              <strong>{{ h.from_status or 'Detected' }} &rarr; {{ h.to_status }}</strong>
+              <span style="color:var(--text-secondary);font-size:12px;">by {{ h.changed_by }}</span>
+              {% if h.reason %}<div style="font-size:12px;color:var(--text-secondary);">Reason: {{ h.reason }}</div>{% endif %}
+              {% if h.note %}<div style="font-size:12px;color:var(--text-muted);">Note: {{ h.note }}</div>{% endif %}
+            </div>
+            <span class="mono" style="font-size:11.5px;color:var(--text-muted);">{{ h.changed_at.strftime('%Y-%m-%d %H:%M UTC') if h.changed_at else '' }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div style="color:var(--text-secondary);font-size:13px;">No manual status changes recorded yet (detected at {{ finding.detected_at.strftime('%Y-%m-%d %H:%M UTC') if finding.detected_at else '' }}).</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/highlight.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/findings.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Reports &amp; Exports — HexGuard{% endblock %}
+
+{% block content %}
+<div class="hg-page-header">
+  <div>
+    <h1 class="hg-page-title">Reports &amp; Exports</h1>
+    <p class="hg-page-subtitle">Generate corporate PDF, standalone HTML, JSON, CSV, SARIF v2.1.0, and CycloneDX SBOM deliverables with masked secret values.</p>
+  </div>
+</div>
+
+<div id="hgReportsAlert" class="hg-alert hg-hidden"></div>
+
+<!-- Report Builder Card -->
+<div class="hg-card" style="margin-bottom:20px;">
+  <div class="hg-card-header"><h2 class="hg-card-title">Generate New Security Report</h2></div>
+  <div class="hg-card-body">
+    <form id="hgReportBuilderForm">
+      <div class="hg-grid-2" style="gap:14px;margin-bottom:0;">
+        <div class="hg-form-group">
+          <label class="hg-label" for="hgRptScope">Report Scope</label>
+          <select id="hgRptScope" class="hg-select">
+            <option value="scan">Single Scan Audit Report</option>
+            <option value="filtered">Filtered Findings Report</option>
+            <option value="comparison">Scan Comparison Report</option>
+            <option value="sbom">Software Bill of Materials (SBOM)</option>
+          </select>
+        </div>
+        <div class="hg-form-group">
+          <label class="hg-label" for="hgRptFormat">Export Format</label>
+          <select id="hgRptFormat" class="hg-select">
+            <option value="pdf">PDF (Executive + Remediation)</option>
+            <option value="html">HTML (Standalone Printable)</option>
+            <option value="json">JSON (Full Structured Audit)</option>
+            <option value="csv">CSV (Tabular Spreadsheet)</option>
+            <option value="sarif">SARIF v2.1.0 (CI/CD Standard)</option>
+            <option value="sbom">CycloneDX 1.5 SBOM JSON</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="hg-grid-2" style="gap:14px;margin-bottom:0;">
+        <div class="hg-form-group">
+          <label class="hg-label" for="hgRptTitle">Report Title (Optional)</label>
+          <input id="hgRptTitle" class="hg-input" type="text" placeholder="e.g., CodeAlpha Task 3 Secure Coding Review">
+        </div>
+        <div class="hg-form-group">
+          <label class="hg-label" for="hgRptProject">Project (For Filtered Scope)</label>
+          <select id="hgRptProject" class="hg-select">
+            <option value="">All Projects</option>
+            {% for p in projects %}
+              <option value="{{ p.id }}">{{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div id="hgRptScanWrap" class="hg-form-group">
+        <label class="hg-label" for="hgRptScanId">Target Scan</label>
+        <select id="hgRptScanId" class="hg-select">
+          <option value="">Select completed scan...</option>
+          {% for s in scans %}
+            <option value="{{ s.id }}">{{ s.scan_code }} — {{ s.project.name if s.project else s.project_id }} ({{ s.total_findings }} findings)</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div id="hgRptCompWrap" class="hg-grid-2 hg-hidden" style="gap:14px;margin-bottom:0;">
+        <div class="hg-form-group">
+          <label class="hg-label" for="hgRptBaseScan">Baseline Scan</label>
+          <select id="hgRptBaseScan" class="hg-select">
+            <option value="">Select baseline...</option>
+            {% for s in scans %}
+              <option value="{{ s.id }}">{{ s.scan_code }} — {{ s.project.name if s.project else s.project_id }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="hg-form-group">
+          <label class="hg-label" for="hgRptTargetScan">Target Scan</label>
+          <select id="hgRptTargetScan" class="hg-select">
+            <option value="">Select target...</option>
+            {% for s in scans %}
+              <option value="{{ s.id }}">{{ s.scan_code }} — {{ s.project.name if s.project else s.project_id }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div id="hgRptFilterWrap" class="hg-grid-2 hg-hidden" style="gap:14px;margin-bottom:0;">
+        <div class="hg-form-group">
+          <label class="hg-label" for="hgRptSevFilter">Filter Severity</label>
+          <select id="hgRptSevFilter" class="hg-select">
+            <option value="">All Severities</option>
+            {% for sv in ['Critical', 'High', 'Medium', 'Low'] %}
+              <option value="{{ sv }}">{{ sv }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="hg-form-group">
+          <label class="hg-label" for="hgRptStatusFilter">Filter Finding Status</label>
+          <select id="hgRptStatusFilter" class="hg-select">
+            <option value="">All Statuses</option>
+            {% for st in ['New', 'Open', 'In Progress', 'Resolved', 'Accepted Risk', 'False Positive'] %}
+              <option value="{{ st }}">{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="hg-btn hg-btn-primary">Generate Security Report</button>
+    </form>
+  </div>
+</div>
+
+<!-- Reports Archive -->
+<div class="hg-card">
+  <div class="hg-card-header"><h2 class="hg-card-title">Generated Security Reports ({{ reports | length }})</h2></div>
+  <div class="hg-table-wrap">
+    <table class="hg-table">
+      <thead><tr><th>Report Code</th><th>Title</th><th>Format</th><th>Scope</th><th>Size</th><th>Generated</th><th>Download</th></tr></thead>
+      <tbody>
+        {% for r in reports %}
+          <tr>
+            <td class="mono"><strong>{{ r.report_code }}</strong></td>
+            <td>{{ r.title }}</td>
+            <td><span class="hg-badge hg-status-accent">{{ r.report_format | upper }}</span></td>
+            <td>{{ r.report_scope }}</td>
+            <td>{{ r.file_size_bytes }} B</td>
+            <td style="font-size:12px;">{{ r.created_at.strftime('%Y-%m-%d %H:%M') if r.created_at else '-' }}</td>
+            <td>
+              <a class="hg-btn hg-btn-sm hg-btn-primary" href="{{ url_for('reports_history.download_report', report_id=r.id) }}">Download</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7"><div class="hg-empty-state"><h3>No Generated Reports Yet</h3><p>Use the report generator above after completing a scan.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reports_comparison.js') }}"></script>
+{% endblock %}

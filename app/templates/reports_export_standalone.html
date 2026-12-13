@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ ctx.report_title }} — HexGuard Security Report</title>
+  <style>
+    :root { --bg:#0b1220; --card:#111827; --border:#263244; --text:#f8fafc; --muted:#94a3b8; --accent:#2563eb; }
+    @media print { :root { --bg:#ffffff; --card:#f8fafc; --border:#cbd5e1; --text:#0f172a; --muted:#475569; } body { background:#ffffff; color:#0f172a; } }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:28px; font-family:Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    .container { max-width:1080px; margin:0 auto; }
+    .header { border-bottom:2px solid var(--accent); padding-bottom:16px; margin-bottom:22px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; }
+    .brand { font-size:22px; font-weight:700; letter-spacing:-0.02em; }
+    .sub { color:var(--muted); font-size:13px; margin-top:4px; }
+    .grid-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px; margin-bottom:22px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:18px; page-break-inside:avoid; }
+    .kpi-label { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+    .kpi-val { font-size:24px; font-weight:700; margin-top:4px; }
+    h2 { font-size:16px; margin:0 0 12px; border-bottom:1px solid var(--border); padding-bottom:8px; }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { font-size:11px; text-transform:uppercase; color:var(--muted); }
+    .mono { font-family:ui-monospace,Consolas,monospace; font-size:12px; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; background:rgba(148,163,184,.18); }
+    .sev-critical { background:rgba(239,68,68,.18); color:#ef4444; }
+    .sev-high { background:rgba(249,115,22,.18); color:#f97316; }
+    .sev-medium { background:rgba(245,158,11,.18); color:#f59e0b; }
+    .sev-low { background:rgba(59,130,246,.18); color:#3b82f6; }
+    pre { background:rgba(15,23,42,.65); border:1px solid var(--border); padding:10px 12px; border-radius:8px; overflow-x:auto; font-size:12px; white-space:pre-wrap; }
+    .code-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }
+    @media (max-width:760px) { .code-pair { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <div>
+      <div class="brand">HexGuard Security Audit Report</div>
+      <div class="sub">{{ ctx.report_title }} • Code: <span class="mono">{{ ctx.report_code }}</span> • Scope: {{ ctx.report_scope | upper }}</div>
+    </div>
+    <div class="sub" style="text-align:right;">
+      Generated: {{ ctx.generated_at }}<br>
+      Project: <strong>{{ ctx.project_name }}</strong>
+    </div>
+  </header>
+
+  <section class="grid-kpi">
+    <div class="card"><div class="kpi-label">Files Scanned</div><div class="kpi-val">{{ ctx.files_scanned }}</div></div>
+    <div class="card"><div class="kpi-label">Total Findings</div><div class="kpi-val">{{ ctx.severity_counts.total }}</div></div>
+    <div class="card"><div class="kpi-label">Critical</div><div class="kpi-val" style="color:#ef4444;">{{ ctx.severity_counts.Critical }}</div></div>
+    <div class="card"><div class="kpi-label">High</div><div class="kpi-val" style="color:#f97316;">{{ ctx.severity_counts.High }}</div></div>
+    <div class="card"><div class="kpi-label">Medium</div><div class="kpi-val" style="color:#f59e0b;">{{ ctx.severity_counts.Medium }}</div></div>
+    <div class="card"><div class="kpi-label">Low / Info</div><div class="kpi-val" style="color:#3b82f6;">{{ ctx.severity_counts.Low + ctx.severity_counts.Informational }}</div></div>
+  </section>
+
+  {% if ctx.scan_info %}
+  <div class="card">
+    <h2>Scan Information &amp; Configuration</h2>
+    <table>
+      <tr><th>Scan Code</th><td class="mono">{{ ctx.scan_info.scan_code }}</td><th>Profile</th><td>{{ ctx.scan_info.profile }}</td></tr>
+      <tr><th>Target</th><td class="mono">{{ ctx.scan_info.target_summary }}</td><th>Duration</th><td>{{ ctx.scan_info.duration_seconds }}s</td></tr>
+      <tr><th>Languages Detected</th><td colspan="3">{{ ctx.languages | join(', ') if ctx.languages else 'None detected' }}</td></tr>
+    </table>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <h2>Scanner Engines, Coverage &amp; Limitations</h2>
+    <table>
+      <thead><tr><th>Engine</th><th>Version</th><th>Status</th><th>Supported Scope</th></tr></thead>
+      <tbody>
+        {% for eng in ctx.engines %}
+          <tr>
+            <td><strong>{{ eng.display_name }}</strong> (<span class="mono">{{ eng.name }}</span>)</td>
+            <td class="mono">{{ eng.version or '-' }}</td>
+            <td>{{ 'Available' if eng.is_available else 'Unavailable' }}</td>
+            <td>{{ eng.status_message }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if ctx.limitations %}
+      <p style="font-size:12.5px;margin:12px 0 4px;"><strong>Declared Analysis Limitations:</strong></p>
+      <ul style="margin:0 0 0 18px;font-size:12px;color:var(--muted);">
+        {% for lim in ctx.limitations %}<li>{{ lim }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+
+  {% if ctx.comparison %}
+  <div class="card">
+    <h2>Scan Comparison Delta ({{ ctx.comparison.baseline_code }} &rarr; {{ ctx.comparison.target_code }})</h2>
+    <p style="font-size:13px;">
+      Previous: <strong>{{ ctx.comparison.previous_count }}</strong> • Current: <strong>{{ ctx.comparison.current_count }}</strong> •
+      Newly Introduced: <strong>{{ ctx.comparison.newly_introduced | length }}</strong> •
+      Resolved: <strong>{{ ctx.comparison.resolved | length }}</strong> •
+      Persistent: <strong>{{ ctx.comparison.persistent | length }}</strong> (Approx shifted matches: {{ ctx.comparison.approximate_match_count }}) •
+      Security Improvement: <strong>{{ ctx.comparison.improvement_pct }}%</strong>
+    </p>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <h2>Detailed Security Findings &amp; Remediation ({{ ctx.findings | length }})</h2>
+    {% for f in ctx.findings %}
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-{{ f.severity | lower }}">{{ f.severity }}</span>
+            <span class="badge">{{ f.provenance | upper }}</span>
+            <strong>{{ f.title }}</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">{{ f.file_path }}:{{ f.line_start }} • {{ f.cwe_id or 'N/A' }} • {{ f.owasp_category or '' }}</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> {{ f.description }}</p>
+        {% if f.impact %}<p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> {{ f.impact }}</p>{% endif %}
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> {{ f.recommendation }}</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">{{ f.code_snippet or 'N/A' }}</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">{{ f.secure_code_example or f.recommendation }}</pre>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <p style="color:var(--muted);">No findings in this report scope.</p>
+    {% endfor %}
+  </div>
+
+  {% if ctx.dependencies %}
+  <div class="card">
+    <h2>Dependency Security Summary (Vulnerable vs. Outdated Separated)</h2>
+    <table>
+      <thead><tr><th>Package</th><th>Ecosystem</th><th>Version</th><th>Classification</th><th>Fixed / Latest</th><th>CVEs</th></tr></thead>
+      <tbody>
+        {% for d in ctx.dependencies %}
+          <tr>
+            <td><strong>{{ d.package_name }}</strong></td>
+            <td>{{ d.ecosystem }}</td>
+            <td class="mono">{{ d.installed_version }}</td>
+            <td>{{ d.classification }}</td>
+            <td class="mono">{{ d.fixed_version or d.latest_version or '-' }}</td>
+            <td class="mono">{{ d.cve_ids | join(', ') if d.cve_ids else '-' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+</body>
+</html>
