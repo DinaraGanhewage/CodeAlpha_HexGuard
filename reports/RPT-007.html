@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CodeAlpha Task 3 Demo Audit — SCAN-001 Security Report — HexGuard Security Report</title>
+  <style>
+    :root { --bg:#0b1220; --card:#111827; --border:#263244; --text:#f8fafc; --muted:#94a3b8; --accent:#2563eb; }
+    @media print { :root { --bg:#ffffff; --card:#f8fafc; --border:#cbd5e1; --text:#0f172a; --muted:#475569; } body { background:#ffffff; color:#0f172a; } }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:28px; font-family:Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    .container { max-width:1080px; margin:0 auto; }
+    .header { border-bottom:2px solid var(--accent); padding-bottom:16px; margin-bottom:22px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; }
+    .brand { font-size:22px; font-weight:700; letter-spacing:-0.02em; }
+    .sub { color:var(--muted); font-size:13px; margin-top:4px; }
+    .grid-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px; margin-bottom:22px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:18px; page-break-inside:avoid; }
+    .kpi-label { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+    .kpi-val { font-size:24px; font-weight:700; margin-top:4px; }
+    h2 { font-size:16px; margin:0 0 12px; border-bottom:1px solid var(--border); padding-bottom:8px; }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { font-size:11px; text-transform:uppercase; color:var(--muted); }
+    .mono { font-family:ui-monospace,Consolas,monospace; font-size:12px; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; background:rgba(148,163,184,.18); }
+    .sev-critical { background:rgba(239,68,68,.18); color:#ef4444; }
+    .sev-high { background:rgba(249,115,22,.18); color:#f97316; }
+    .sev-medium { background:rgba(245,158,11,.18); color:#f59e0b; }
+    .sev-low { background:rgba(59,130,246,.18); color:#3b82f6; }
+    pre { background:rgba(15,23,42,.65); border:1px solid var(--border); padding:10px 12px; border-radius:8px; overflow-x:auto; font-size:12px; white-space:pre-wrap; }
+    .code-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }
+    @media (max-width:760px) { .code-pair { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <div>
+      <div class="brand">HexGuard Security Audit Report</div>
+      <div class="sub">CodeAlpha Task 3 Demo Audit — SCAN-001 Security Report • Code: <span class="mono">RPT-005</span> • Scope: SCAN</div>
+    </div>
+    <div class="sub" style="text-align:right;">
+      Generated: 2026-12-13 08:54:50 UTC<br>
+      Project: <strong>CodeAlpha Task 3 Demo Audit</strong>
+    </div>
+  </header>
+
+  <section class="grid-kpi">
+    <div class="card"><div class="kpi-label">Files Scanned</div><div class="kpi-val">7</div></div>
+    <div class="card"><div class="kpi-label">Total Findings</div><div class="kpi-val">23</div></div>
+    <div class="card"><div class="kpi-label">Critical</div><div class="kpi-val" style="color:#ef4444;">11</div></div>
+    <div class="card"><div class="kpi-label">High</div><div class="kpi-val" style="color:#f97316;">8</div></div>
+    <div class="card"><div class="kpi-label">Medium</div><div class="kpi-val" style="color:#f59e0b;">3</div></div>
+    <div class="card"><div class="kpi-label">Low / Info</div><div class="kpi-val" style="color:#3b82f6;">1</div></div>
+  </section>
+
+  
+  <div class="card">
+    <h2>Scan Information &amp; Configuration</h2>
+    <table>
+      <tr><th>Scan Code</th><td class="mono">SCAN-001</td><th>Profile</th><td>deep</td></tr>
+      <tr><th>Target</th><td class="mono">D:\CodeAlpha\HexGuard\samples\vuln_demo_app</td><th>Duration</th><td>0.475s</td></tr>
+      <tr><th>Languages Detected</th><td colspan="3">Dockerfile, Environment, JavaScript, Kubernetes, Python, package.json, requirements.txt</td></tr>
+    </table>
+  </div>
+  
+
+  <div class="card">
+    <h2>Scanner Engines, Coverage &amp; Limitations</h2>
+    <table>
+      <thead><tr><th>Engine</th><th>Version</th><th>Status</th><th>Supported Scope</th></tr></thead>
+      <tbody>
+        
+          <tr>
+            <td><strong>Bandit</strong> (<span class="mono">bandit</span>)</td>
+            <td class="mono">-</td>
+            <td>Unavailable</td>
+            <td>bandit executable not found on PATH or in virtualenv.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Checkov</strong> (<span class="mono">checkov</span>)</td>
+            <td class="mono">-</td>
+            <td>Unavailable</td>
+            <td>checkov executable not found on PATH or in virtualenv.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Gitleaks</strong> (<span class="mono">gitleaks</span>)</td>
+            <td class="mono">-</td>
+            <td>Unavailable</td>
+            <td>gitleaks executable not found on PATH or in virtualenv.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>HexGuard Built-in SAST</strong> (<span class="mono">hexguard-builtin</span>)</td>
+            <td class="mono">0.1.0</td>
+            <td>Available</td>
+            <td>Built-in Python AST + 36 multi-language rules ready.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>HexGuard Built-in Secrets Engine</strong> (<span class="mono">hexguard-secrets</span>)</td>
+            <td class="mono">0.1.0</td>
+            <td>Available</td>
+            <td>Built-in signature and entropy secrets analyzer ready.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>HexGuard IaC &amp; Config Analyzer</strong> (<span class="mono">hexguard-config</span>)</td>
+            <td class="mono">0.1.0</td>
+            <td>Available</td>
+            <td>Built-in Dockerfile, Compose, Kubernetes, Terraform, CloudFormation, and web config analyzer ready.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>HexGuard Manifest &amp; SBOM Analyzer</strong> (<span class="mono">hexguard-sca</span>)</td>
+            <td class="mono">0.1.0</td>
+            <td>Available</td>
+            <td>Built-in SCA parser covering 18 manifest/lockfile formats.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Semgrep</strong> (<span class="mono">semgrep</span>)</td>
+            <td class="mono">-</td>
+            <td>Unavailable</td>
+            <td>semgrep executable not found on PATH or in virtualenv.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Trivy</strong> (<span class="mono">trivy</span>)</td>
+            <td class="mono">-</td>
+            <td>Unavailable</td>
+            <td>trivy executable not found on PATH or in virtualenv.</td>
+          </tr>
+        
+          <tr>
+            <td><strong>pip-audit</strong> (<span class="mono">pip-audit</span>)</td>
+            <td class="mono">-</td>
+            <td>Unavailable</td>
+            <td>pip-audit executable not found on PATH or in virtualenv.</td>
+          </tr>
+        
+      </tbody>
+    </table>
+    
+      <p style="font-size:12.5px;margin:12px 0 4px;"><strong>Declared Analysis Limitations:</strong></p>
+      <ul style="margin:0 0 0 18px;font-size:12px;color:var(--muted);">
+        <li>Any external scanner marked Unavailable did not execute; findings reflect available engines only.</li><li>Scanner &#39;Bandit&#39; is unavailable: bandit executable not found on PATH or in virtualenv.</li><li>Scanner &#39;Checkov&#39; is unavailable: checkov executable not found on PATH or in virtualenv.</li><li>Scanner &#39;Gitleaks&#39; is unavailable: gitleaks executable not found on PATH or in virtualenv.</li><li>Scanner &#39;Semgrep&#39; is unavailable: semgrep executable not found on PATH or in virtualenv.</li><li>Scanner &#39;Trivy&#39; is unavailable: trivy executable not found on PATH or in virtualenv.</li><li>Scanner &#39;pip-audit&#39; is unavailable: pip-audit executable not found on PATH or in virtualenv.</li><li>Static analysis identifies potentially insecure code patterns and does not prove runtime exploitability without context review.</li>
+      </ul>
+    
+  </div>
+
+  
+
+  <div class="card">
+    <h2>Detailed Security Findings &amp; Remediation (23)</h2>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-high">High</span>
+            <span class="badge">MANUAL</span>
+            <strong>Missing CSRF Protection on State-Changing Flask POST Endpoints</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">backend/auth_api.py:17 • CWE-352 • A01:2021 - Broken Access Control</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> Flask application has no CSRFProtect middleware or SameSite token enforcement on authentication state mutations.</p>
+        
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Enable CSRFProtect(app) from Flask-WTF and enforce SESSION_COOKIE_SAMESITE=Lax, HTTPONLY=True, and SECURE=True.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">N/A</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">Enable CSRFProtect(app) from Flask-WTF and enforce SESSION_COOKIE_SAMESITE=Lax, HTTPONLY=True, and SECURE=True.</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-critical">Critical</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Hardcoded JWT Secret or Signing Key</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">backend/auth_api.py:20 • CWE-321 • A02:2021 - Cryptographic Failures</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> Hardcoded JWT Secret or Signing Key. Secret value masked (dev-********2345) to prevent exposure.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Exposed credentials allow immediate unauthorized access to databases, APIs, and cloud infrastructure.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Revoke and rotate the credential immediately, purge it from git history if committed, and inject via a secrets manager.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">JWT_SECRET = &#34;****&#34;</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono"># Load secret from environment / vault rather than embedding literal strings in source.</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-critical">Critical</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>AWS Access Key ID Detected</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">backend/auth_api.py:21 • CWE-798 • A07:2021 - Identification and Authentication Failures</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> AWS Access Key ID Detected. Secret value masked (AKIA********MPLE) to prevent exposure.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Anyone with access to source code, build logs, or repositories can extract hardcoded secrets and impersonate services.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Rotate exposed credentials immediately, load secrets from environment variables or a dedicated vault/KMS, and add secret scanning to CI.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">AWS_KEY_DEMO = &#34;AKIA****************&#34;</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">import os
+API_KEY = os.environ[&#34;SERVICE_API_KEY&#34;]  # Provided securely at runtime</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-medium">Medium</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Weak Cryptographic Hash Function (MD5)</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">backend/auth_api.py:26 • CWE-328 • A02:2021 - Cryptographic Failures</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> hashlib.md5() uses a legacy broken hash algorithm; avoid MD5/SHA-1 for passwords, signatures, or integrity.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> MD5 and SHA-1 suffer from practical collision and fast cracking attacks; passwords hashed with them can be recovered rapidly.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Use Argon2id, bcrypt, or scrypt for password storage, and SHA-256 or SHA-3 for integrity verification.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">    return hashlib.md5(password.encode(&#34;utf-8&#34;)).hexdigest()</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">import hashlib
+from werkzeug.security import generate_password_hash
+
+pw_hash = generate_password_hash(password, method=&#34;scrypt&#34;)
+digest = hashlib.sha256(payload).hexdigest()</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-critical">Critical</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Potential SQL Injection via Dynamic Query Construction</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">backend/auth_api.py:34 • CWE-89 • A03:2021 - Injection</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> Dynamic string formatting or concatenation is passed directly into a SQL execution call instead of parameterized bindings.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Attackers can alter SQL query logic, bypass authentication, dump sensitive tables, or modify database state.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Use parameterized queries / prepared statements with bind placeholders instead of string concatenation, %-formatting, or f-strings.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">    cursor.execute(query)</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">cursor.execute(
+    &#34;SELECT id, username FROM users WHERE username = ?&#34;,
+    (username,)
+)</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-high">High</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Subprocess Invoked with shell=True</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">backend/auth_api.py:40 • CWE-78 • A03:2021 - Injection</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> subprocess.check_output(..., shell=True) executes via an OS shell and permits command injection if input is not strictly allowlisted.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Injected shell metacharacters (;, |, &amp;&amp;, $()) can execute arbitrary OS commands under the service account.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Avoid shell=True and os.system(). Pass an explicit argument list to subprocess.run(..., shell=False) and validate input against strict allowlists.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">    return subprocess.check_output(&#34;ping -c 1 &#34; + hostname, shell=True)</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">import subprocess
+result = subprocess.run(
+    [&#34;ping&#34;, &#34;-c&#34;, &#34;1&#34;, validated_host],
+    shell=False,
+    capture_output=True,
+    text=True,
+    check=True,
+)</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-high">High</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Unsafe Dynamic Code Execution via eval()</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">backend/auth_api.py:45 • CWE-94 • A03:2021 - Injection</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> Using eval() dynamically executes Python code and becomes arbitrary code execution if reached by untrusted input.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> eval() and exec() evaluate arbitrary Python expressions and risk full remote code execution.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Replace eval()/exec() with ast.literal_eval() for literals, json.loads() for structured data, or an explicit dispatch table.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">    return eval(expression)</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">import ast
+parsed_value = ast.literal_eval(user_literal)</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-critical">Critical</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Unsafe Binary Deserialization</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">backend/auth_api.py:50 • CWE-502 • A08:2021 - Software and Data Integrity Failures</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> pickle.loads() can construct arbitrary Python objects and execute code when parsing untrusted payloads.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Deserializing untrusted pickle or unsafe YAML payloads can execute arbitrary Python code during parsing.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Replace pickle/yaml.load with JSON or yaml.safe_load() and validate deserialized schemas.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">    return pickle.loads(blob)</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">import json
+import yaml
+
+data = json.loads(raw_json)
+config = yaml.safe_load(raw_yaml)</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-high">High</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Unsafe YAML Deserialization</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">backend/auth_api.py:55 • CWE-502 • A08:2021 - Software and Data Integrity Failures</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> yaml.load() without SafeLoader permits arbitrary Python object instantiation; use yaml.safe_load().</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Deserializing untrusted pickle or unsafe YAML payloads can execute arbitrary Python code during parsing.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Replace pickle/yaml.load with JSON or yaml.safe_load() and validate deserialized schemas.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">    return yaml.load(raw_yaml, Loader=yaml.Loader)</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">import json
+import yaml
+
+data = json.loads(raw_json)
+config = yaml.safe_load(raw_yaml)</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-critical">Critical</span>
+            <span class="badge">MANUAL</span>
+            <strong>Unchecked Path Parameter in Template Reader Allows Directory Traversal</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">backend/auth_api.py:58 • CWE-22 • A01:2021 - Broken Access Control</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> os.path.join discards base_dir if template_name is absolute and permits .. traversal outside /var/app/templates.</p>
+        
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Canonicalize with Path(base_dir).resolve() and reject unless candidate.is_relative_to(base_resolved).</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">full_path = os.path.join(base_dir, template_name)</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">Canonicalize with Path(base_dir).resolve() and reject unless candidate.is_relative_to(base_resolved).</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-high">High</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Web Server Started with debug=True</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">backend/auth_api.py:67 • CWE-489 • A05:2021 - Security Misconfiguration</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> Running Flask/Werkzeug with debug=True exposes an interactive PIN-protected debugger capable of arbitrary code execution.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Unsafe deserialization, debug consoles, permissive permissions, or log leaks expand attack surface.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Use safe parsers, disable debug flags in production, follow least-privilege permissions, and scrub sensitive fields from logs.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">    app.run(host=&#34;0.0.0.0&#34;, port=8080, debug=True)</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono"># Replace unsafe parsers with safe loaders and apply least-privilege defaults.</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-low">Low</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Application Bound to All Network Interfaces (0.0.0.0)</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">backend/auth_api.py:67 • CWE-284 • A01:2021 - Broken Access Control</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> Binding directly to 0.0.0.0 exposes development servers across all network interfaces.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Open 0.0.0.0/0 rules or public storage buckets expose internal services and data directly to the internet.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Restrict security group CIDR blocks to known internal subnets and enforce private bucket ACLs with public access blocks.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">    app.run(host=&#34;0.0.0.0&#34;, port=8080, debug=True)</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">ingress {
+  from_port   = 443
+  to_port     = 443
+  protocol    = &#34;tcp&#34;
+  cidr_blocks = [&#34;10.0.0.0/8&#34;]
+}</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-critical">Critical</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Database Connection URI with Embedded Credentials</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">env.example:2 • CWE-259 • A07:2021 - Identification and Authentication Failures</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> Database Connection URI with Embedded Credentials. Secret value masked (Supe********s99!) to prevent exposure.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Exposed credentials allow immediate unauthorized access to databases, APIs, and cloud infrastructure.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Revoke and rotate the credential immediately, purge it from git history if committed, and inject via a secrets manager.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">DATABASE_URL=postgres://admin:****@prod-db.internal:5432/payments</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono"># Load secret from environment / vault rather than embedding literal strings in source.</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-critical">Critical</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>GitHub Personal Access Token Exposed</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">env.example:3 • CWE-798 • A07:2021 - Identification and Authentication Failures</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> GitHub Personal Access Token Exposed. Secret value masked (ghp_********en12) to prevent exposure.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Anyone with access to source code, build logs, or repositories can extract hardcoded secrets and impersonate services.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Rotate exposed credentials immediately, load secrets from environment variables or a dedicated vault/KMS, and add secret scanning to CI.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">GITHUB_TOKEN=gh*_****</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">import os
+API_KEY = os.environ[&#34;SERVICE_API_KEY&#34;]  # Provided securely at runtime</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-high">High</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>DOM Cross-Site Scripting via Unsafe HTML Sink</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">frontend/dashboard_widget.js:8 • CWE-79 • A03:2021 - Injection</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> Writing unescaped content into innerHTML, document.write, or dangerouslySetInnerHTML creates DOM XSS exposure.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Unsanitized DOM injection allows arbitrary JavaScript execution in users&#39; browsers, enabling session hijacking and CSRF.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Use textContent / innerText instead of innerHTML, or sanitize untrusted HTML with DOMPurify before rendering.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">  container.innerHTML = &#34;Welcome back, &#34; + username;</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">// Safe plain-text assignment
+element.textContent = userInput;
+
+// Or sanitize rich HTML explicitly:
+// element.innerHTML = DOMPurify.sanitize(userHtml);</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-high">High</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>OS Command Injection via child_process.exec (JS/TS)</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">frontend/dashboard_widget.js:18 • CWE-78 • A03:2021 - Injection</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> child_process.exec runs inside a shell; dynamic arguments risk OS command injection. Use execFile/spawn with array args.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Shell interpolation via exec() lets attackers run arbitrary system commands.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Use execFile() or spawn() with shell: false and an argument array instead of exec().</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">  exec(&#34;git log --oneline &#34; + repoName);</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">const { execFile } = require(&#34;node:child_process&#34;);
+execFile(&#34;git&#34;, [&#34;status&#34;, &#34;--short&#34;], { shell: false }, (err, stdout) =&gt; {
+  // handle output safely
+});</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-high">High</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Unsafe Dynamic Code Execution (eval / Function)</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">frontend/dashboard_widget.js:23 • CWE-94 • A03:2021 - Injection</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> Dynamic eval/Function or PHP unserialize() creates remote code execution risk if fed untrusted data.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> eval() and exec() evaluate arbitrary Python expressions and risk full remote code execution.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Replace eval()/exec() with ast.literal_eval() for literals, json.loads() for structured data, or an explicit dispatch table.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">  return eval(ruleExpr);</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">import ast
+parsed_value = ast.literal_eval(user_literal)</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-medium">Medium</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Dockerfile Missing Non-Root USER Instruction</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">infra/Dockerfile:1 • CWE-250 • A05:2021 - Security Misconfiguration</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> Without a non-root USER instruction, containers default to UID 0 (root).</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Containers running as root or privileged grant attackers elevated capabilities upon breakout.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Add `RUN useradd -r appuser &amp;&amp; USER appuser` before ENTRYPOINT/CMD.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono"># Intentionally insecure Dockerfile for CodeAlpha Task 3 IaC audit demonstration</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">RUN groupadd -r app &amp;&amp; useradd -r -g app app
+USER app
+CMD [&#34;python&#34;, &#34;run.py&#34;]</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-critical">Critical</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Hardcoded JWT Secret or Signing Key</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">infra/Dockerfile:5 • CWE-321 • A02:2021 - Cryptographic Failures</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> Hardcoded JWT Secret or Signing Key. Secret value masked (HexG********ey99) to prevent exposure.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Exposed credentials allow immediate unauthorized access to databases, APIs, and cloud infrastructure.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Revoke and rotate the credential immediately, purge it from git history if committed, and inject via a secrets manager.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">ENV SECRET_KEY=&#34;****&#34;</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono"># Load secret from environment / vault rather than embedding literal strings in source.</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-medium">Medium</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Container Explicitly Configured to Run as Root</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">infra/Dockerfile:11 • CWE-250 • A05:2021 - Security Misconfiguration</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> Running container processes as root expands blast radius upon container breakout.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Containers running as root or privileged grant attackers elevated capabilities upon breakout.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Create and switch to a dedicated non-privileged user via USER.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">USER root</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">RUN groupadd -r app &amp;&amp; useradd -r -g app app
+USER app
+CMD [&#34;python&#34;, &#34;run.py&#34;]</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-critical">Critical</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Privileged Kubernetes Container (api)</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">infra/k8s-deployment.yaml:13 • CWE-250 • A05:2021 - Security Misconfiguration</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> allowPrivilegeEscalation: true permits processes to gain more privileges than parent processes.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Privileged pods or host namespace sharing compromise node isolation across the cluster.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Set securityContext.privileged: false and drop unnecessary capabilities.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">privileged: true</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono">securityContext:
+  allowPrivilegeEscalation: false
+  privileged: false
+  runAsNonRoot: true
+  capabilities:
+    drop: [&#34;ALL&#34;]</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-critical">Critical</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Vulnerable Dependency: lodash (4.17.15)</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">package.json:1 • CWE-1104 • A06:2021 - Vulnerable and Outdated Components</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> lodash 4.17.15 is affected by CVE-2021-23337, CVE-2020-8203. Command injection via template and prototype pollution.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Known CVEs in third-party packages can expose the application even when first-party code is secure.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Upgrade lodash to a non-vulnerable release. Upgrade to &gt;= 4.17.21.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">lodash==4.17.15</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono"># Pin patched dependency versions in manifest and lockfile.</pre>
+          </div>
+        </div>
+      </div>
+    
+      <div style="border-bottom:1px solid var(--border);padding:14px 0;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <span class="badge sev-critical">Critical</span>
+            <span class="badge">AUTOMATED</span>
+            <strong>Vulnerable Dependency: Flask (1.1.2)</strong>
+          </div>
+          <div class="mono" style="color:var(--muted);">requirements.txt:1 • CWE-1104 • A06:2021 - Vulnerable and Outdated Components</div>
+        </div>
+        <p style="font-size:12.5px;margin:8px 0 4px;"><strong>Why it is unsafe:</strong> Flask 1.1.2 is affected by CVE-2023-30861. Possible disclosure of permanent session cookie due to missing Vary: Cookie header.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Potential Impact:</strong> Known CVEs in third-party packages can expose the application even when first-party code is secure.</p>
+        <p style="font-size:12.5px;margin:4px 0;"><strong>Remediation:</strong> Upgrade Flask to a non-vulnerable release. Upgrade to &gt;= 2.3.2.</p>
+        <div class="code-pair">
+          <div>
+            <div style="font-size:11px;color:#ef4444;font-weight:600;margin-bottom:4px;">VULNERABLE SNIPPET (MASKED)</div>
+            <pre class="mono">Flask==1.1.2</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">RECOMMENDED SECURE PATTERN</div>
+            <pre class="mono"># Pin patched dependency versions in manifest and lockfile.</pre>
+          </div>
+        </div>
+      </div>
+    
+  </div>
+
+  
+  <div class="card">
+    <h2>Dependency Security Summary (Vulnerable vs. Outdated Separated)</h2>
+    <table>
+      <thead><tr><th>Package</th><th>Ecosystem</th><th>Version</th><th>Classification</th><th>Fixed / Latest</th><th>CVEs</th></tr></thead>
+      <tbody>
+        
+          <tr>
+            <td><strong>lodash</strong></td>
+            <td>npm</td>
+            <td class="mono">4.17.15</td>
+            <td>Vulnerable</td>
+            <td class="mono">4.17.21</td>
+            <td class="mono">CVE-2021-23337, CVE-2020-8203</td>
+          </tr>
+        
+          <tr>
+            <td><strong>express</strong></td>
+            <td>npm</td>
+            <td class="mono">4.17.1</td>
+            <td>Vulnerable</td>
+            <td class="mono">4.19.2</td>
+            <td class="mono">CVE-2024-29041</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Flask</strong></td>
+            <td>pypi</td>
+            <td class="mono">1.1.2</td>
+            <td>Vulnerable</td>
+            <td class="mono">2.3.2</td>
+            <td class="mono">CVE-2023-30861</td>
+          </tr>
+        
+          <tr>
+            <td><strong>PyYAML</strong></td>
+            <td>pypi</td>
+            <td class="mono">5.3.1</td>
+            <td>Vulnerable</td>
+            <td class="mono">5.4</td>
+            <td class="mono">CVE-2020-14343</td>
+          </tr>
+        
+          <tr>
+            <td><strong>Jinja2</strong></td>
+            <td>pypi</td>
+            <td class="mono">2.11.2</td>
+            <td>Vulnerable</td>
+            <td class="mono">3.1.4</td>
+            <td class="mono">CVE-2024-34064</td>
+          </tr>
+        
+          <tr>
+            <td><strong>requests</strong></td>
+            <td>pypi</td>
+            <td class="mono">2.25.0</td>
+            <td>Vulnerable</td>
+            <td class="mono">2.31.0</td>
+            <td class="mono">CVE-2023-32681</td>
+          </tr>
+        
+          <tr>
+            <td><strong>werkzeug</strong></td>
+            <td>pypi</td>
+            <td class="mono">2.3.8</td>
+            <td>Outdated Only</td>
+            <td class="mono">3.1.3</td>
+            <td class="mono">-</td>
+          </tr>
+        
+      </tbody>
+    </table>
+  </div>
+  
+</div>
+</body>
+</html>

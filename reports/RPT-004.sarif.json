@@ -1,0 +1,992 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "HexGuard",
+          "version": "0.1.0",
+          "rules": [
+            {
+              "id": "HG-MANUAL-REVIEW",
+              "name": "Missing CSRF Protection on State-Changing Flask POST Endpoints",
+              "shortDescription": {
+                "text": "Missing CSRF Protection on State-Changing Flask POST Endpoints"
+              },
+              "fullDescription": {
+                "text": "Flask application has no CSRFProtect middleware or SameSite token enforcement on authentication state mutations."
+              },
+              "help": {
+                "text": "Enable CSRFProtect(app) from Flask-WTF and enforce SESSION_COOKIE_SAMESITE=Lax, HTTPONLY=True, and SECURE=True."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-352",
+                  "A01:2021 - Broken Access Control"
+                ]
+              }
+            },
+            {
+              "id": "HG-SEC-JWT-001",
+              "name": "Hardcoded JWT Secret or Signing Key",
+              "shortDescription": {
+                "text": "Hardcoded JWT Secret or Signing Key"
+              },
+              "fullDescription": {
+                "text": "Hardcoded JWT Secret or Signing Key. Secret value masked (dev-********2345) to prevent exposure."
+              },
+              "help": {
+                "text": "Revoke and rotate the credential immediately, purge it from git history if committed, and inject via a secrets manager."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-321",
+                  "A02:2021 - Cryptographic Failures"
+                ]
+              }
+            },
+            {
+              "id": "HG-SEC-AWS-001",
+              "name": "AWS Access Key ID Detected",
+              "shortDescription": {
+                "text": "AWS Access Key ID Detected"
+              },
+              "fullDescription": {
+                "text": "AWS Access Key ID Detected. Secret value masked (AKIA********MPLE) to prevent exposure."
+              },
+              "help": {
+                "text": "Rotate exposed credentials immediately, load secrets from environment variables or a dedicated vault/KMS, and add secret scanning to CI."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-798",
+                  "A07:2021 - Identification and Authentication Failures"
+                ]
+              }
+            },
+            {
+              "id": "HG-PY-CRYPTO-001",
+              "name": "Weak Cryptographic Hash Function (MD5)",
+              "shortDescription": {
+                "text": "Weak Cryptographic Hash Function (MD5)"
+              },
+              "fullDescription": {
+                "text": "hashlib.md5() uses a legacy broken hash algorithm; avoid MD5/SHA-1 for passwords, signatures, or integrity."
+              },
+              "help": {
+                "text": "Use Argon2id, bcrypt, or scrypt for password storage, and SHA-256 or SHA-3 for integrity verification."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-328",
+                  "A02:2021 - Cryptographic Failures"
+                ]
+              }
+            },
+            {
+              "id": "HG-PY-SQLI-001",
+              "name": "Potential SQL Injection via Dynamic Query Construction",
+              "shortDescription": {
+                "text": "Potential SQL Injection via Dynamic Query Construction"
+              },
+              "fullDescription": {
+                "text": "Dynamic string formatting or concatenation is passed directly into a SQL execution call instead of parameterized bindings."
+              },
+              "help": {
+                "text": "Use parameterized queries / prepared statements with bind placeholders instead of string concatenation, %-formatting, or f-strings."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-89",
+                  "A03:2021 - Injection"
+                ]
+              }
+            },
+            {
+              "id": "HG-PY-CMDI-002",
+              "name": "Subprocess Invoked with shell=True",
+              "shortDescription": {
+                "text": "Subprocess Invoked with shell=True"
+              },
+              "fullDescription": {
+                "text": "subprocess.check_output(..., shell=True) executes via an OS shell and permits command injection if input is not strictly allowlisted."
+              },
+              "help": {
+                "text": "Avoid shell=True and os.system(). Pass an explicit argument list to subprocess.run(..., shell=False) and validate input against strict allowlists."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-78",
+                  "A03:2021 - Injection"
+                ]
+              }
+            },
+            {
+              "id": "HG-PY-CODEI-001",
+              "name": "Unsafe Dynamic Code Execution via eval()",
+              "shortDescription": {
+                "text": "Unsafe Dynamic Code Execution via eval()"
+              },
+              "fullDescription": {
+                "text": "Using eval() dynamically executes Python code and becomes arbitrary code execution if reached by untrusted input."
+              },
+              "help": {
+                "text": "Replace eval()/exec() with ast.literal_eval() for literals, json.loads() for structured data, or an explicit dispatch table."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-94",
+                  "A03:2021 - Injection"
+                ]
+              }
+            },
+            {
+              "id": "HG-PY-DESER-001",
+              "name": "Unsafe Binary Deserialization",
+              "shortDescription": {
+                "text": "Unsafe Binary Deserialization"
+              },
+              "fullDescription": {
+                "text": "pickle.loads() can construct arbitrary Python objects and execute code when parsing untrusted payloads."
+              },
+              "help": {
+                "text": "Replace pickle/yaml.load with JSON or yaml.safe_load() and validate deserialized schemas."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-502",
+                  "A08:2021 - Software and Data Integrity Failures"
+                ]
+              }
+            },
+            {
+              "id": "HG-PY-YAML-001",
+              "name": "Unsafe YAML Deserialization",
+              "shortDescription": {
+                "text": "Unsafe YAML Deserialization"
+              },
+              "fullDescription": {
+                "text": "yaml.load() without SafeLoader permits arbitrary Python object instantiation; use yaml.safe_load()."
+              },
+              "help": {
+                "text": "Replace pickle/yaml.load with JSON or yaml.safe_load() and validate deserialized schemas."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-502",
+                  "A08:2021 - Software and Data Integrity Failures"
+                ]
+              }
+            },
+            {
+              "id": "HG-PY-DEBUG-002",
+              "name": "Web Server Started with debug=True",
+              "shortDescription": {
+                "text": "Web Server Started with debug=True"
+              },
+              "fullDescription": {
+                "text": "Running Flask/Werkzeug with debug=True exposes an interactive PIN-protected debugger capable of arbitrary code execution."
+              },
+              "help": {
+                "text": "Use safe parsers, disable debug flags in production, follow least-privilege permissions, and scrub sensitive fields from logs."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-489",
+                  "A05:2021 - Security Misconfiguration"
+                ]
+              }
+            },
+            {
+              "id": "HG-PY-BIND-001",
+              "name": "Application Bound to All Network Interfaces (0.0.0.0)",
+              "shortDescription": {
+                "text": "Application Bound to All Network Interfaces (0.0.0.0)"
+              },
+              "fullDescription": {
+                "text": "Binding directly to 0.0.0.0 exposes development servers across all network interfaces."
+              },
+              "help": {
+                "text": "Restrict security group CIDR blocks to known internal subnets and enforce private bucket ACLs with public access blocks."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-284",
+                  "A01:2021 - Broken Access Control"
+                ]
+              }
+            },
+            {
+              "id": "HG-SEC-DBURI-001",
+              "name": "Database Connection URI with Embedded Credentials",
+              "shortDescription": {
+                "text": "Database Connection URI with Embedded Credentials"
+              },
+              "fullDescription": {
+                "text": "Database Connection URI with Embedded Credentials. Secret value masked (Supe********s99!) to prevent exposure."
+              },
+              "help": {
+                "text": "Revoke and rotate the credential immediately, purge it from git history if committed, and inject via a secrets manager."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-259",
+                  "A07:2021 - Identification and Authentication Failures"
+                ]
+              }
+            },
+            {
+              "id": "HG-SEC-GITHUB-001",
+              "name": "GitHub Personal Access Token Exposed",
+              "shortDescription": {
+                "text": "GitHub Personal Access Token Exposed"
+              },
+              "fullDescription": {
+                "text": "GitHub Personal Access Token Exposed. Secret value masked (ghp_********en12) to prevent exposure."
+              },
+              "help": {
+                "text": "Rotate exposed credentials immediately, load secrets from environment variables or a dedicated vault/KMS, and add secret scanning to CI."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-798",
+                  "A07:2021 - Identification and Authentication Failures"
+                ]
+              }
+            },
+            {
+              "id": "HG-JS-XSS-001",
+              "name": "DOM Cross-Site Scripting via Unsafe HTML Sink",
+              "shortDescription": {
+                "text": "DOM Cross-Site Scripting via Unsafe HTML Sink"
+              },
+              "fullDescription": {
+                "text": "Writing unescaped content into innerHTML, document.write, or dangerouslySetInnerHTML creates DOM XSS exposure."
+              },
+              "help": {
+                "text": "Use textContent / innerText instead of innerHTML, or sanitize untrusted HTML with DOMPurify before rendering."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-79",
+                  "A03:2021 - Injection"
+                ]
+              }
+            },
+            {
+              "id": "HG-JS-CMDI-001",
+              "name": "OS Command Injection via child_process.exec (JS/TS)",
+              "shortDescription": {
+                "text": "OS Command Injection via child_process.exec (JS/TS)"
+              },
+              "fullDescription": {
+                "text": "child_process.exec runs inside a shell; dynamic arguments risk OS command injection. Use execFile/spawn with array args."
+              },
+              "help": {
+                "text": "Use execFile() or spawn() with shell: false and an argument array instead of exec()."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-78",
+                  "A03:2021 - Injection"
+                ]
+              }
+            },
+            {
+              "id": "HG-JS-EVAL-001",
+              "name": "Unsafe Dynamic Code Execution (eval / Function)",
+              "shortDescription": {
+                "text": "Unsafe Dynamic Code Execution (eval / Function)"
+              },
+              "fullDescription": {
+                "text": "Dynamic eval/Function or PHP unserialize() creates remote code execution risk if fed untrusted data."
+              },
+              "help": {
+                "text": "Replace eval()/exec() with ast.literal_eval() for literals, json.loads() for structured data, or an explicit dispatch table."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-94",
+                  "A03:2021 - Injection"
+                ]
+              }
+            },
+            {
+              "id": "HG-CFG-DOCKER-005",
+              "name": "Dockerfile Missing Non-Root USER Instruction",
+              "shortDescription": {
+                "text": "Dockerfile Missing Non-Root USER Instruction"
+              },
+              "fullDescription": {
+                "text": "Without a non-root USER instruction, containers default to UID 0 (root)."
+              },
+              "help": {
+                "text": "Add `RUN useradd -r appuser && USER appuser` before ENTRYPOINT/CMD."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-250",
+                  "A05:2021 - Security Misconfiguration"
+                ]
+              }
+            },
+            {
+              "id": "HG-CFG-DOCKER-002",
+              "name": "Container Explicitly Configured to Run as Root",
+              "shortDescription": {
+                "text": "Container Explicitly Configured to Run as Root"
+              },
+              "fullDescription": {
+                "text": "Running container processes as root expands blast radius upon container breakout."
+              },
+              "help": {
+                "text": "Create and switch to a dedicated non-privileged user via USER."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-250",
+                  "A05:2021 - Security Misconfiguration"
+                ]
+              }
+            },
+            {
+              "id": "HG-CFG-K8S-003",
+              "name": "Privileged Kubernetes Container (api)",
+              "shortDescription": {
+                "text": "Privileged Kubernetes Container (api)"
+              },
+              "fullDescription": {
+                "text": "allowPrivilegeEscalation: true permits processes to gain more privileges than parent processes."
+              },
+              "help": {
+                "text": "Set securityContext.privileged: false and drop unnecessary capabilities."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-250",
+                  "A05:2021 - Security Misconfiguration"
+                ]
+              }
+            },
+            {
+              "id": "HG-SCA-NPM-001",
+              "name": "Vulnerable Dependency: lodash (4.17.15)",
+              "shortDescription": {
+                "text": "Vulnerable Dependency: lodash (4.17.15)"
+              },
+              "fullDescription": {
+                "text": "lodash 4.17.15 is affected by CVE-2021-23337, CVE-2020-8203. Command injection via template and prototype pollution."
+              },
+              "help": {
+                "text": "Upgrade lodash to a non-vulnerable release. Upgrade to >= 4.17.21."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-1104",
+                  "A06:2021 - Vulnerable and Outdated Components"
+                ]
+              }
+            },
+            {
+              "id": "HG-SCA-PYPI-001",
+              "name": "Vulnerable Dependency: Flask (1.1.2)",
+              "shortDescription": {
+                "text": "Vulnerable Dependency: Flask (1.1.2)"
+              },
+              "fullDescription": {
+                "text": "Flask 1.1.2 is affected by CVE-2023-30861. Possible disclosure of permanent session cookie due to missing Vary: Cookie header."
+              },
+              "help": {
+                "text": "Upgrade Flask to a non-vulnerable release. Upgrade to >= 2.3.2."
+              },
+              "properties": {
+                "tags": [
+                  "CWE-1104",
+                  "A06:2021 - Vulnerable and Outdated Components"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "HG-MANUAL-REVIEW",
+          "level": "error",
+          "message": {
+            "text": "Missing CSRF Protection on State-Changing Flask POST Endpoints: Enable CSRFProtect(app) from Flask-WTF and enforce SESSION_COOKIE_SAMESITE=Lax, HTTPONLY=True, and SECURE=True."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "backend/auth_api.py"
+                },
+                "region": {
+                  "startLine": 17,
+                  "snippet": {
+                    "text": ""
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "2601930fbe98626edc71870ac31a9c34"
+          }
+        },
+        {
+          "ruleId": "HG-SEC-JWT-001",
+          "level": "error",
+          "message": {
+            "text": "Hardcoded JWT Secret or Signing Key: Revoke and rotate the credential immediately, purge it from git history if committed, and inject via a secrets manager."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "backend/auth_api.py"
+                },
+                "region": {
+                  "startLine": 20,
+                  "snippet": {
+                    "text": "JWT_SECRET = \"****\""
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "74a01c95118e1d3870b93ae78bb534e4"
+          }
+        },
+        {
+          "ruleId": "HG-SEC-AWS-001",
+          "level": "error",
+          "message": {
+            "text": "AWS Access Key ID Detected: Rotate exposed credentials immediately, load secrets from environment variables or a dedicated vault/KMS, and add secret scanning to CI."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "backend/auth_api.py"
+                },
+                "region": {
+                  "startLine": 21,
+                  "snippet": {
+                    "text": "AWS_KEY_DEMO = \"AKIA****************\""
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "cf1c404d295685ce4ff7c624ead41f9e"
+          }
+        },
+        {
+          "ruleId": "HG-PY-CRYPTO-001",
+          "level": "warning",
+          "message": {
+            "text": "Weak Cryptographic Hash Function (MD5): Use Argon2id, bcrypt, or scrypt for password storage, and SHA-256 or SHA-3 for integrity verification."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "backend/auth_api.py"
+                },
+                "region": {
+                  "startLine": 26,
+                  "snippet": {
+                    "text": "    return hashlib.md5(password.encode(\"utf-8\")).hexdigest()"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "86d43c4abd13b181c70c5aacb98a2bea"
+          }
+        },
+        {
+          "ruleId": "HG-PY-SQLI-001",
+          "level": "error",
+          "message": {
+            "text": "Potential SQL Injection via Dynamic Query Construction: Use parameterized queries / prepared statements with bind placeholders instead of string concatenation, %-formatting, or f-strings."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "backend/auth_api.py"
+                },
+                "region": {
+                  "startLine": 34,
+                  "snippet": {
+                    "text": "    cursor.execute(query)"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "11dc152d59adbb7b6fc7aa95dd4f2d95"
+          }
+        },
+        {
+          "ruleId": "HG-PY-CMDI-002",
+          "level": "error",
+          "message": {
+            "text": "Subprocess Invoked with shell=True: Avoid shell=True and os.system(). Pass an explicit argument list to subprocess.run(..., shell=False) and validate input against strict allowlists."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "backend/auth_api.py"
+                },
+                "region": {
+                  "startLine": 40,
+                  "snippet": {
+                    "text": "    return subprocess.check_output(\"ping -c 1 \" + hostname, shell=True)"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "da62226ce2372357fb74c6b692f9e464"
+          }
+        },
+        {
+          "ruleId": "HG-PY-CODEI-001",
+          "level": "error",
+          "message": {
+            "text": "Unsafe Dynamic Code Execution via eval(): Replace eval()/exec() with ast.literal_eval() for literals, json.loads() for structured data, or an explicit dispatch table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "backend/auth_api.py"
+                },
+                "region": {
+                  "startLine": 45,
+                  "snippet": {
+                    "text": "    return eval(expression)"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "db30c579a83a2ae46bf9e6e529c9e114"
+          }
+        },
+        {
+          "ruleId": "HG-PY-DESER-001",
+          "level": "error",
+          "message": {
+            "text": "Unsafe Binary Deserialization: Replace pickle/yaml.load with JSON or yaml.safe_load() and validate deserialized schemas."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "backend/auth_api.py"
+                },
+                "region": {
+                  "startLine": 50,
+                  "snippet": {
+                    "text": "    return pickle.loads(blob)"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "0456064a67e897ea7bf457117c7d5af6"
+          }
+        },
+        {
+          "ruleId": "HG-PY-YAML-001",
+          "level": "error",
+          "message": {
+            "text": "Unsafe YAML Deserialization: Replace pickle/yaml.load with JSON or yaml.safe_load() and validate deserialized schemas."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "backend/auth_api.py"
+                },
+                "region": {
+                  "startLine": 55,
+                  "snippet": {
+                    "text": "    return yaml.load(raw_yaml, Loader=yaml.Loader)"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "ab54349459f1d28d74847be89e33e792"
+          }
+        },
+        {
+          "ruleId": "HG-MANUAL-REVIEW",
+          "level": "error",
+          "message": {
+            "text": "Unchecked Path Parameter in Template Reader Allows Directory Traversal: Canonicalize with Path(base_dir).resolve() and reject unless candidate.is_relative_to(base_resolved)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "backend/auth_api.py"
+                },
+                "region": {
+                  "startLine": 58,
+                  "snippet": {
+                    "text": "full_path = os.path.join(base_dir, template_name)"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "07b7ee70b424c20c5cb0687e2b978c16"
+          }
+        },
+        {
+          "ruleId": "HG-PY-DEBUG-002",
+          "level": "error",
+          "message": {
+            "text": "Web Server Started with debug=True: Use safe parsers, disable debug flags in production, follow least-privilege permissions, and scrub sensitive fields from logs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "backend/auth_api.py"
+                },
+                "region": {
+                  "startLine": 67,
+                  "snippet": {
+                    "text": "    app.run(host=\"0.0.0.0\", port=8080, debug=True)"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "9801aa5b594302064eb32e2b2f7ba415"
+          }
+        },
+        {
+          "ruleId": "HG-PY-BIND-001",
+          "level": "note",
+          "message": {
+            "text": "Application Bound to All Network Interfaces (0.0.0.0): Restrict security group CIDR blocks to known internal subnets and enforce private bucket ACLs with public access blocks."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "backend/auth_api.py"
+                },
+                "region": {
+                  "startLine": 67,
+                  "snippet": {
+                    "text": "    app.run(host=\"0.0.0.0\", port=8080, debug=True)"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "f60d6562cf39eeadce2d08aabffcde10"
+          }
+        },
+        {
+          "ruleId": "HG-SEC-DBURI-001",
+          "level": "error",
+          "message": {
+            "text": "Database Connection URI with Embedded Credentials: Revoke and rotate the credential immediately, purge it from git history if committed, and inject via a secrets manager."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "env.example"
+                },
+                "region": {
+                  "startLine": 2,
+                  "snippet": {
+                    "text": "DATABASE_URL=postgres://admin:****@prod-db.internal:5432/payments"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "2b230814c303178d606d69d2a5f5b695"
+          }
+        },
+        {
+          "ruleId": "HG-SEC-GITHUB-001",
+          "level": "error",
+          "message": {
+            "text": "GitHub Personal Access Token Exposed: Rotate exposed credentials immediately, load secrets from environment variables or a dedicated vault/KMS, and add secret scanning to CI."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "env.example"
+                },
+                "region": {
+                  "startLine": 3,
+                  "snippet": {
+                    "text": "GITHUB_TOKEN=gh*_****"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "53eb7ee111f0b8a43cdf4f09fe3b5631"
+          }
+        },
+        {
+          "ruleId": "HG-JS-XSS-001",
+          "level": "error",
+          "message": {
+            "text": "DOM Cross-Site Scripting via Unsafe HTML Sink: Use textContent / innerText instead of innerHTML, or sanitize untrusted HTML with DOMPurify before rendering."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "frontend/dashboard_widget.js"
+                },
+                "region": {
+                  "startLine": 8,
+                  "snippet": {
+                    "text": "  container.innerHTML = \"Welcome back, \" + username;"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "ed52700e0990b8dfcdf7070d9a058c89"
+          }
+        },
+        {
+          "ruleId": "HG-JS-CMDI-001",
+          "level": "error",
+          "message": {
+            "text": "OS Command Injection via child_process.exec (JS/TS): Use execFile() or spawn() with shell: false and an argument array instead of exec()."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "frontend/dashboard_widget.js"
+                },
+                "region": {
+                  "startLine": 18,
+                  "snippet": {
+                    "text": "  exec(\"git log --oneline \" + repoName);"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "23677049b23256e9be2a0381bb2a649b"
+          }
+        },
+        {
+          "ruleId": "HG-JS-EVAL-001",
+          "level": "error",
+          "message": {
+            "text": "Unsafe Dynamic Code Execution (eval / Function): Replace eval()/exec() with ast.literal_eval() for literals, json.loads() for structured data, or an explicit dispatch table."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "frontend/dashboard_widget.js"
+                },
+                "region": {
+                  "startLine": 23,
+                  "snippet": {
+                    "text": "  return eval(ruleExpr);"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "65ae09ae9be24a561b48898db7da5c37"
+          }
+        },
+        {
+          "ruleId": "HG-CFG-DOCKER-005",
+          "level": "warning",
+          "message": {
+            "text": "Dockerfile Missing Non-Root USER Instruction: Add `RUN useradd -r appuser && USER appuser` before ENTRYPOINT/CMD."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/Dockerfile"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "# Intentionally insecure Dockerfile for CodeAlpha Task 3 IaC audit demonstration"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "fcb838fb4e5a4cf7e299897932395cf4"
+          }
+        },
+        {
+          "ruleId": "HG-SEC-JWT-001",
+          "level": "error",
+          "message": {
+            "text": "Hardcoded JWT Secret or Signing Key: Revoke and rotate the credential immediately, purge it from git history if committed, and inject via a secrets manager."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/Dockerfile"
+                },
+                "region": {
+                  "startLine": 5,
+                  "snippet": {
+                    "text": "ENV SECRET_KEY=\"****\""
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "715e6d7bd5aa61c15199e104d88338be"
+          }
+        },
+        {
+          "ruleId": "HG-CFG-DOCKER-002",
+          "level": "warning",
+          "message": {
+            "text": "Container Explicitly Configured to Run as Root: Create and switch to a dedicated non-privileged user via USER."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/Dockerfile"
+                },
+                "region": {
+                  "startLine": 11,
+                  "snippet": {
+                    "text": "USER root"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "337b0fb393f18312250a1ac5734f7ef8"
+          }
+        },
+        {
+          "ruleId": "HG-CFG-K8S-003",
+          "level": "error",
+          "message": {
+            "text": "Privileged Kubernetes Container (api): Set securityContext.privileged: false and drop unnecessary capabilities."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "infra/k8s-deployment.yaml"
+                },
+                "region": {
+                  "startLine": 13,
+                  "snippet": {
+                    "text": "privileged: true"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "9480a4854f8de55c55f4e6601cea43e0"
+          }
+        },
+        {
+          "ruleId": "HG-SCA-NPM-001",
+          "level": "error",
+          "message": {
+            "text": "Vulnerable Dependency: lodash (4.17.15): Upgrade lodash to a non-vulnerable release. Upgrade to >= 4.17.21."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "lodash==4.17.15"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "2515af174ade8ffcc41656674183cd36"
+          }
+        },
+        {
+          "ruleId": "HG-SCA-PYPI-001",
+          "level": "error",
+          "message": {
+            "text": "Vulnerable Dependency: Flask (1.1.2): Upgrade Flask to a non-vulnerable release. Upgrade to >= 2.3.2."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "requirements.txt"
+                },
+                "region": {
+                  "startLine": 1,
+                  "snippet": {
+                    "text": "Flask==1.1.2"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "hexguard/v1": "fed58360dc9492c79cf46f4d865e3254"
+          }
+        }
+      ]
+    }
+  ]
+}
