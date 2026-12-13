@@ -1,0 +1,366 @@
+rules:
+  # --- Injection Vulnerabilities ---
+  - rule_id: HG-JS-SQLI-001
+    name: SQL Injection via Dynamic Query Concatenation (JS/TS)
+    languages: [JavaScript, TypeScript, JSX, TSX]
+    category: Injection
+    severity: Critical
+    confidence: High
+    cwe_id: CWE-89
+    pattern: "(?:query|execute)\\s*\\(\\s*(?:`[^`]*\\$\\{|['\"][^'\"]*(?:SELECT|INSERT|UPDATE|DELETE)\\b[^'\"]*['\"]\\s*\\+)"
+    description: User input appears to be concatenated or interpolated directly into a SQL query string.
+
+  - rule_id: HG-JAVA-SQLI-001
+    name: SQL Injection via Statement Concatenation (Java)
+    languages: [Java, Kotlin]
+    category: Injection
+    severity: Critical
+    confidence: High
+    cwe_id: CWE-89
+    pattern: "(?:executeQuery|executeUpdate|execute|createQuery)\\s*\\(\\s*\"[^\"]*(?:SELECT|INSERT|UPDATE|DELETE)\\b[^\"]*\"\\s*\\+"
+    description: Building SQL statements with string concatenation instead of PreparedStatement parameters risks SQL injection.
+
+  - rule_id: HG-PHP-SQLI-001
+    name: SQL Injection via Variable Interpolation (PHP)
+    languages: [PHP]
+    category: Injection
+    severity: Critical
+    confidence: High
+    cwe_id: CWE-89
+    pattern: "(?:mysqli_query|mysql_query|->query)\\s*\\([^;]*\\$(?:_GET|_POST|_REQUEST|_COOKIE|[a-zA-Z_][a-zA-Z0-9_]*)"
+    description: Interpolating PHP request or dynamic variables into SQL queries without prepared statements risks SQL injection.
+
+  - rule_id: HG-GO-SQLI-001
+    name: SQL Injection via fmt.Sprintf Query Assembly (Go)
+    languages: [Go]
+    category: Injection
+    severity: Critical
+    confidence: High
+    cwe_id: CWE-89
+    pattern: "(?:Query|Exec|QueryRow)(?:Context)?\\s*\\(\\s*(?:context\\.[^,]+,\\s*)?fmt\\.Sprintf\\s*\\("
+    description: Constructing SQL strings with fmt.Sprintf before database execution can allow SQL injection.
+
+  - rule_id: HG-CS-SQLI-001
+    name: SQL Injection via Dynamic SqlCommand String (C#)
+    languages: [C#]
+    category: Injection
+    severity: Critical
+    confidence: High
+    cwe_id: CWE-89
+    pattern: "new\\s+SqlCommand\\s*\\(\\s*(?:\\$\"[^\"]*\\{|\"[^\"]*(?:SELECT|INSERT|UPDATE|DELETE)[^\"]*\"\\s*\\+)"
+    description: Interpolated or concatenated SqlCommand queries should be replaced with parameterized SqlParameter bindings.
+
+  - rule_id: HG-JS-CMDI-001
+    name: OS Command Injection via child_process.exec (JS/TS)
+    languages: [JavaScript, TypeScript, JSX, TSX]
+    category: Injection
+    severity: High
+    confidence: High
+    cwe_id: CWE-78
+    pattern: "(?:child_process\\.)?exec(?:Sync)?\\s*\\(\\s*(?:`[^`]*\\$\\{|['\"][^'\"]*['\"]\\s*\\+|[a-zA-Z_$][a-zA-Z0-9_$.]*\\s*(?:\\)|,|\\+))"
+    description: child_process.exec runs inside a shell; dynamic arguments risk OS command injection. Use execFile/spawn with array args.
+
+  - rule_id: HG-JAVA-CMDI-001
+    name: OS Command Execution via Runtime.exec (Java)
+    languages: [Java, Kotlin]
+    category: Injection
+    severity: High
+    confidence: Medium
+    cwe_id: CWE-78
+    pattern: "Runtime\\.getRuntime\\(\\)\\.exec\\s*\\("
+    description: Runtime.getRuntime().exec with dynamic command strings may allow OS command injection.
+
+  - rule_id: HG-PHP-CMDI-001
+    name: OS Command Execution Function (PHP)
+    languages: [PHP]
+    category: Injection
+    severity: High
+    confidence: Medium
+    cwe_id: CWE-78
+    pattern: "\\b(?:shell_exec|exec|system|passthru|proc_open)\\s*\\([^)]*\\$"
+    description: Passing PHP variables into OS command functions risks command injection without strict escapeshellarg allowlisting.
+
+  - rule_id: HG-SH-CMDI-001
+    name: Unsafe eval or Remote Script Execution (Shell/Bash)
+    languages: [Bash, Shell]
+    category: Injection
+    severity: High
+    confidence: Medium
+    cwe_id: CWE-78
+    pattern: "(?:\\beval\\s+\"?\\$|curl\\s+[^|\\n]+\\|\\s*(?:ba)?sh)"
+    description: Evaluating dynamic variables or piping remote URLs directly into a shell can lead to arbitrary command execution.
+
+  - rule_id: HG-PS-CMDI-001
+    name: Dynamic Code Execution via Invoke-Expression (PowerShell)
+    languages: [PowerShell]
+    category: Injection
+    severity: High
+    confidence: High
+    cwe_id: CWE-94
+    pattern: "(?:\\bInvoke-Expression\\b|\\biex\\b)\\s+\\$"
+    description: Invoke-Expression executes arbitrary strings as PowerShell code.
+
+  - rule_id: HG-MULTI-LDAP-001
+    name: Potential LDAP Filter Injection
+    languages: [Python, Java, C#, PHP, JavaScript, TypeScript]
+    category: Injection
+    severity: High
+    confidence: Medium
+    cwe_id: CWE-90
+    pattern: "(?:search_s|search_ext|DirContext\\.search|ldap_search|DirectorySearcher)\\s*\\([^)]*(?:\\+|f[\"']|\\$\\{|%s|\\.format\\()"
+    description: Constructing LDAP search filters with concatenated user input risks LDAP injection.
+
+  - rule_id: HG-JS-NOSQLI-001
+    name: Potential NoSQL Injection via Unvalidated Query Object
+    languages: [JavaScript, TypeScript]
+    category: Injection
+    severity: High
+    confidence: Medium
+    cwe_id: CWE-943
+    pattern: "(?:findOne|find|updateOne|deleteOne)\\s*\\(\\s*(?:req\\.body|req\\.query|\\{\\s*\\$where\\b)"
+    description: Passing raw request objects or $where operators into NoSQL queries can allow operator injection bypasses.
+
+  - rule_id: HG-MULTI-XPATH-001
+    name: Potential XPath Injection
+    languages: [Python, Java, C#, PHP, JavaScript]
+    category: Injection
+    severity: High
+    confidence: Medium
+    cwe_id: CWE-643
+    pattern: "(?:xpath|selectNodes|selectSingleNode|XPathExpression)\\s*\\([^)]*(?:\\+|f[\"']|\\$\\{)"
+    description: Concatenating variables into XPath queries allows attackers to manipulate XML selection logic.
+
+  # --- Web Application Vulnerabilities ---
+  - rule_id: HG-JS-XSS-001
+    name: DOM Cross-Site Scripting via Unsafe HTML Sink
+    languages: [JavaScript, TypeScript, JSX, TSX, HTML]
+    category: Web Security
+    severity: High
+    confidence: High
+    cwe_id: CWE-79
+    pattern: "(?:\\.innerHTML\\s*=|\\.outerHTML\\s*=|document\\.write\\s*\\(|dangerouslySetInnerHTML|v-html\\s*=)"
+    description: Writing unescaped content into innerHTML, document.write, or dangerouslySetInnerHTML creates DOM XSS exposure.
+
+  - rule_id: HG-PY-XSS-001
+    name: Potential XSS via Markup/Safe Bypass (Python)
+    languages: [Python]
+    category: Web Security
+    severity: Medium
+    confidence: Medium
+    cwe_id: CWE-79
+    pattern: "(?:mark_safe|Markup)\\s*\\([^)]*(?:\\+|f[\"']|\\.format\\()"
+    description: Marking dynamically formatted strings as HTML-safe disables template auto-escaping and risks XSS.
+
+  - rule_id: HG-MULTI-SSRF-001
+    name: Potential Server-Side Request Forgery (SSRF)
+    languages: [Python, JavaScript, TypeScript, Go, PHP, Java]
+    category: Web Security
+    severity: High
+    confidence: Medium
+    cwe_id: CWE-918
+    pattern: "(?:requests\\.(?:get|post|put|delete)|axios\\.(?:get|post)|fetch|http\\.Get|curl_exec)\\s*\\(\\s*(?:req\\.|request\\.|user_url|target_url|url\\b)"
+    description: Performing outbound server HTTP requests to user-supplied URLs without allowlisting risks internal network SSRF.
+
+  - rule_id: HG-JAVA-XXE-001
+    name: XML External Entity (XXE) Risk in XML Parser
+    languages: [Java, C#, PHP]
+    category: Web Security
+    severity: High
+    confidence: Medium
+    cwe_id: CWE-611
+    pattern: "(?:DocumentBuilderFactory\\.newInstance|SAXParserFactory\\.newInstance|XMLInputFactory\\.newInstance|libxml_disable_entity_loader\\s*\\(\\s*false)"
+    description: Default XML parser factories may allow external DTD/entity resolution unless explicitly hardened.
+
+  - rule_id: HG-MULTI-TRAVERSAL-001
+    name: Potential Path Traversal via Dynamic File Path
+    languages: [Python, JavaScript, TypeScript, Java, Go, PHP]
+    category: Web Security
+    severity: High
+    confidence: Medium
+    cwe_id: CWE-22
+    pattern: "(?:send_file|sendFile|readFileSync|readFile|os\\.Open|file_get_contents)\\s*\\([^)]*(?:req\\.query|req\\.params|request\\.args|request\\.GET|\\$_GET|\\$_POST)"
+    description: Passing request parameters directly into file read/send APIs without canonical path containment checks risks directory traversal.
+
+  - rule_id: HG-MULTI-REDIRECT-001
+    name: Potential Open Redirect
+    languages: [Python, JavaScript, TypeScript, PHP, Ruby]
+    category: Web Security
+    severity: Medium
+    confidence: Medium
+    cwe_id: CWE-601
+    pattern: "(?:redirect|res\\.redirect|sendRedirect)\\s*\\(\\s*(?:req\\.query|req\\.body|request\\.args|request\\.GET|\\$_GET)"
+    description: Redirecting users directly to request-supplied URLs enables phishing via open redirects.
+
+  - rule_id: HG-WEB-CORS-001
+    name: Permissive Wildcard CORS Configuration
+    languages: [Python, JavaScript, TypeScript, Java, Go, PHP, C#, YAML, JSON]
+    category: Web Security
+    severity: Medium
+    confidence: High
+    cwe_id: CWE-942
+    pattern: "(?:Access-Control-Allow-Origin[\"']?\\s*[:=]\\s*[\"']\\*[\"']|CORS\\([^)]*origins\\s*=\\s*[\"']\\*[\"']|cors\\(\\s*\\{\\s*origin:\\s*[\"']\\*[\"'])"
+    description: Allowing all origins (*) in CORS enables any third-party site to issue cross-origin reads against public or misconfigured endpoints.
+
+  - rule_id: HG-WEB-COOKIE-001
+    name: Insecure Cookie Flags (HttpOnly or Secure Disabled)
+    languages: [Python, JavaScript, TypeScript, Java, PHP, C#]
+    category: Web Security
+    severity: Medium
+    confidence: High
+    cwe_id: CWE-1004
+    pattern: "(?:httpOnly\\s*:\\s*false|httponly\\s*=\\s*False|secure\\s*:\\s*false|secure\\s*=\\s*False|SESSION_COOKIE_SECURE\\s*=\\s*False)"
+    description: Disabling HttpOnly or Secure cookie flags exposes session tokens to XSS theft or plaintext network interception.
+
+  - rule_id: HG-WEB-UPLOAD-001
+    name: Potential Unrestricted File Upload Saving Original Filename
+    languages: [Python, JavaScript, TypeScript, PHP]
+    category: Web Security
+    severity: Medium
+    confidence: Medium
+    cwe_id: CWE-434
+    pattern: "(?:move_uploaded_file\\s*\\(|\\.save\\s*\\([^)]*\\.filename\\b)"
+    description: Saving uploaded files using client-supplied filenames without sanitization and extension/type validation risks overwrite or upload attacks.
+
+  # --- Authentication, Authorization & Cryptography ---
+  - rule_id: HG-MULTI-JWT-001
+    name: Weak JWT Verification or Hardcoded Secret
+    languages: [JavaScript, TypeScript, Java, Go, PHP, C#]
+    category: Authentication & Authorization
+    severity: Critical
+    confidence: High
+    cwe_id: CWE-347
+    pattern: "(?:jwt\\.decode\\s*\\(|algorithms\\s*:\\s*\\[[\\s'\"]*none|jwt\\.verify\\s*\\([^,]+,\\s*['\"][^'\"]{3,50}['\"])"
+    description: Decoding JWTs without verification, allowing 'none', or using hardcoded JWT signing secrets compromises authentication integrity.
+
+  - rule_id: HG-MULTI-CRYPTO-001
+    name: Weak Cryptographic Cipher (DES / RC4 / ECB)
+    languages: [Python, JavaScript, TypeScript, Java, Go, C#, PHP, C, C++]
+    category: Cryptography
+    severity: High
+    confidence: High
+    cwe_id: CWE-327
+    pattern: "(?:AES/[A-Z]+/PKCS5Padding|AES/ECB|DESede|\\bDES\\b|\\bRC4\\b|createCipheriv\\s*\\(\\s*['\"](?:des|rc4|aes-[0-9]+-ecb)['\"]|EVP_des_|EVP_rc4)"
+    description: Legacy ciphers (DES, 3DES, RC4) and ECB mode leak plaintext patterns or lack modern security margins.
+
+  - rule_id: HG-MULTI-HASH-001
+    name: Legacy Weak Hashing Algorithm (MD5 / SHA-1)
+    languages: [JavaScript, TypeScript, Java, Go, C#, PHP, Ruby]
+    category: Cryptography
+    severity: Medium
+    confidence: Medium
+    cwe_id: CWE-328
+    pattern: "(?:createHash\\s*\\(\\s*['\"](?:md5|sha1)['\"]|MessageDigest\\.getInstance\\s*\\(\\s*['\"](?:MD5|SHA-1)['\"]|\\bmd5\\s*\\(|\\bsha1\\s*\\(|md5\\.New\\(\\)|sha1\\.New\\(\\))"
+    description: MD5 and SHA-1 are cryptographically broken; use SHA-256+ for integrity and Argon2/bcrypt/PBKDF2 for passwords.
+
+  - rule_id: HG-JS-PRNG-001
+    name: Predictable Math.random() in Security/Token Context
+    languages: [JavaScript, TypeScript, JSX, TSX]
+    category: Cryptography
+    severity: Medium
+    confidence: Medium
+    cwe_id: CWE-338
+    pattern: "(?:token|secret|key|password|otp|session|nonce|salt)[^\\n=]*=[^\\n]*Math\\.random\\s*\\("
+    description: Math.random() is not cryptographically secure; use crypto.randomBytes() or crypto.getRandomValues().
+
+  - rule_id: HG-MULTI-TLS-001
+    name: Disabled TLS Certificate Verification
+    languages: [JavaScript, TypeScript, Go, PHP, Java, C#, Ruby, PowerShell]
+    category: Cryptography
+    severity: High
+    confidence: High
+    cwe_id: CWE-295
+    pattern: "(?:rejectUnauthorized\\s*:\\s*false|NODE_TLS_REJECT_UNAUTHORIZED\\s*=\\s*['\"]?0|InsecureSkipVerify\\s*:\\s*true|CURLOPT_SSL_VERIFYPEER\\s*,\\s*(?:false|0)|-SkipCertificateCheck)"
+    description: Disabling SSL/TLS certificate validation allows trivial man-in-the-middle interception.
+
+  # --- Insecure Coding Practices ---
+  - rule_id: HG-JS-EVAL-001
+    name: Unsafe Dynamic Code Execution (eval / Function)
+    languages: [JavaScript, TypeScript, JSX, TSX, PHP]
+    category: Insecure Coding
+    severity: High
+    confidence: High
+    cwe_id: CWE-94
+    pattern: "(?:\\beval\\s*\\(|new\\s+Function\\s*\\(|setTimeout\\s*\\(\\s*['\"][^'\"]+['\"]|unserialize\\s*\\()"
+    description: Dynamic eval/Function or PHP unserialize() creates remote code execution risk if fed untrusted data.
+
+  - rule_id: HG-JAVA-DESER-001
+    name: Unsafe Object Deserialization
+    languages: [Java, C#, Ruby]
+    category: Insecure Coding
+    severity: High
+    confidence: Medium
+    cwe_id: CWE-502
+    pattern: "(?:ObjectInputStream|readObject\\s*\\(|BinaryFormatter|Marshal\\.load|YAML\\.load\\s*\\()"
+    description: Deserializing untrusted binary or YAML streams with unrestricted object loaders can lead to arbitrary code execution.
+
+  - rule_id: HG-MULTI-LOG-001
+    name: Potential Sensitive Data Logged
+    languages: [Python, JavaScript, TypeScript, Java, Go, PHP, C#]
+    category: Insecure Coding
+    severity: Medium
+    confidence: Low
+    cwe_id: CWE-532
+    pattern: "(?:console\\.log|logger\\.(?:info|debug|warn|error)|logging\\.(?:info|debug|warning|error)|print)\\s*\\([^)]*\\b(?:password|passwd|secret_key|api_key|access_token|jwt_token)\\b"
+    description: Logging credentials, tokens, or secrets exposes sensitive authentication material in log storage.
+
+  - rule_id: HG-MULTI-ERR-001
+    name: Excessive Exception or Stack Trace Exposure
+    languages: [Java, PHP, JavaScript, TypeScript, Python]
+    category: Insecure Coding
+    severity: Low
+    confidence: Medium
+    cwe_id: CWE-209
+    pattern: "(?:\\.printStackTrace\\s*\\(|ini_set\\s*\\(\\s*['\"]display_errors['\"]\\s*,\\s*['\"]?1|traceback\\.format_exc\\s*\\(\\s*\\))"
+    description: Returning raw stack traces or verbose exception details to users leaks internal paths and logic.
+
+  # --- Memory Safety (C / C++ / Rust) ---
+  - rule_id: HG-C-MEM-001
+    name: Unbounded String Copy / Buffer Overflow Risk (C/C++)
+    languages: [C, C++]
+    category: Memory Safety
+    severity: Critical
+    confidence: High
+    cwe_id: CWE-120
+    pattern: "\\b(?:gets|strcpy|strcat|sprintf|vsprintf)\\s*\\("
+    description: Unbounded C library string functions do not verify destination buffer capacity and commonly cause stack/heap buffer overflows.
+
+  - rule_id: HG-C-MEM-002
+    name: Unchecked scanf %s or Unsafe Memory Operation (C/C++)
+    languages: [C, C++]
+    category: Memory Safety
+    severity: High
+    confidence: Medium
+    cwe_id: CWE-119
+    pattern: "(?:\\bscanf\\s*\\(\\s*\"[^\"]*%s\"|\\bmemcpy\\s*\\([^,]+,[^,]+,\\s*[a-zA-Z_][a-zA-Z0-9_]*\\s*\\))"
+    description: Unbounded scanf('%s') or unchecked memcpy sizes risk out-of-bounds memory corruption.
+
+  - rule_id: HG-RUST-UNSAFE-001
+    name: Unsafe Rust Block Requires Manual Memory Review
+    languages: [Rust]
+    category: Memory Safety
+    severity: Medium
+    confidence: High
+    cwe_id: CWE-119
+    pattern: "\\bunsafe\\s*\\{"
+    description: Rust unsafe blocks bypass borrow-checker and bounds guarantees and require careful manual verification.
+
+  # --- Smart Contracts (Solidity) ---
+  - rule_id: HG-SOL-AUTH-001
+    name: Solidity Authorization Using tx.origin
+    languages: [Solidity]
+    category: Smart Contracts
+    severity: High
+    confidence: High
+    cwe_id: CWE-287
+    pattern: "\\btx\\.origin\\b"
+    description: Using tx.origin for authorization makes contracts vulnerable to phishing relay attacks; use msg.sender.
+
+  - rule_id: HG-SOL-CALL-001
+    name: Solidity Dangerous delegatecall / selfdestruct / External Call
+    languages: [Solidity]
+    category: Smart Contracts
+    severity: High
+    confidence: Medium
+    cwe_id: CWE-841
+    pattern: "(?:\\.delegatecall\\s*\\(|\\bselfdestruct\\s*\\(|\\.call\\{value:)"
+    description: External value calls, delegatecall, and selfdestruct must follow Checks-Effects-Interactions and restrict target/caller access.
