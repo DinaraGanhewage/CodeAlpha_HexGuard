@@ -1,0 +1,36 @@
+# Python / Virtualenv
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.pytest_tmp/
+.coverage
+htmlcov/
+
+# HexGuard runtime data, logs, temp staging, generated reports
+.env
+data/*.db
+data/*.sqlite*
+data/tmp/
+data/uploads/
+data/repos/
+logs/*.log
+reports/*
+!reports/.gitkeep
+!reports/RPT-003.json
+!reports/RPT-004.sarif.json
+!reports/RPT-005.json
+!reports/RPT-006.pdf
+!reports/RPT-007.html
+!data/.gitkeep
+!logs/.gitkeep
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

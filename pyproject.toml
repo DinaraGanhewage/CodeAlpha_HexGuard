@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hexguard"
+version = "0.1.0"
+description = "HexGuard — Multi-Language Secure Coding Review & Vulnerability Analysis Platform"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "Flask>=3.0.3,<4.0.0",
+    "Flask-SQLAlchemy>=3.1.1,<4.0.0",
+    "SQLAlchemy>=2.0.36,<3.0.0",
+    "Flask-Migrate>=4.0.7,<5.0.0",
+    "alembic>=1.14.0,<2.0.0",
+    "Flask-SocketIO>=5.4.1,<6.0.0",
+    "simple-websocket>=1.0.0,<2.0.0",
+    "watchdog>=5.0.0,<7.0.0",
+    "typer>=0.12.5,<1.0.0",
+    "rich>=13.9.0,<15.0.0",
+    "reportlab>=4.2.5,<5.0.0",
+    "PyYAML>=6.0.2,<7.0.0",
+    "packaging>=24.1,<26.0",
+    "python-dotenv>=1.0.1,<2.0.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.3,<9.0.0"]
+scanners = ["bandit>=1.7.10", "pip-audit>=2.7.3"]
+
+[project.scripts]
+hexguard = "cli.main:app"
+
+[tool.setuptools.packages.find]
+include = ["app*", "cli*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
